@@ -8,27 +8,150 @@ import {
 } from "../validators/kendaraan.validator.js";
 
 // GET: Menampilkan semua kendaraan
+
 export async function getAllKendaraan(
-  _req: Request,
+  req: Request,
   res: Response,
   next: NextFunction
 ) {
   try {
-    const kendaraan = await prisma.kendaraan.findMany({
-      orderBy: { nama: "asc" },
-      include: {
-        kategori: true,
-      },
-    });
+    const q = typeof req.query.q === "string"
+      ? req.query.q.trim()
+      : "";
+
+    const kategoriIdRaw = req.query.kategoriId;
+    const jenisRaw = req.query.jenis;
+    const pageRaw = req.query.page;
+    const limitRaw = req.query.limit;
+    const sortRaw = req.query.sort;
+    const orderRaw = req.query.order;
+
+    // Validasi kategoriId
+    let kategoriId: number | undefined;
+
+    if (kategoriIdRaw !== undefined) {
+      kategoriId = Number(kategoriIdRaw);
+
+      if (!Number.isInteger(kategoriId) || kategoriId <= 0) {
+        return res.status(400).json({
+          success: false,
+          message: "kategoriId harus berupa bilangan bulat positif.",
+        });
+      }
+    }
+
+    // Validasi jenis kendaraan
+    let jenis: "MOTOR" | "MOBIL" | undefined;
+
+    if (jenisRaw !== undefined) {
+      if (jenisRaw !== "MOTOR" && jenisRaw !== "MOBIL") {
+        return res.status(400).json({
+          success: false,
+          message: "Jenis kendaraan harus MOTOR atau MOBIL.",
+        });
+      }
+
+      jenis = jenisRaw;
+    }
+
+    // Pagination
+    const page = pageRaw === undefined ? 1 : Number(pageRaw);
+    const limit = limitRaw === undefined ? 10 : Number(limitRaw);
+
+    if (
+      !Number.isInteger(page) ||
+      page < 1 ||
+      !Number.isInteger(limit) ||
+      limit < 1 ||
+      limit > 100
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "page harus positif dan limit harus antara 1 sampai 100.",
+      });
+    }
+
+    // Sorting
+    const allowedSort = [
+      "nama",
+      "merek",
+      "hargaPerHari",
+      "stokTotal",
+      "stokTersedia",
+    ];
+
+    const sort = sortRaw === undefined ? "nama" : String(sortRaw);
+    const order = orderRaw === undefined ? "asc" : String(orderRaw);
+
+    if (!allowedSort.includes(sort)) {
+      return res.status(400).json({
+        success: false,
+        message: "Kolom sort tidak valid.",
+      });
+    }
+
+    if (order !== "asc" && order !== "desc") {
+      return res.status(400).json({
+        success: false,
+        message: "order harus asc atau desc.",
+      });
+    }
+
+    // Filter kendaraan
+    const where: Prisma.KendaraanWhereInput = {
+      ...(q
+        ? {
+            OR: [
+              { nama: { contains: q, mode: "insensitive" } },
+              { merek: { contains: q, mode: "insensitive" } },
+            ],
+          }
+        : {}),
+      ...(kategoriId !== undefined ? { kategoriId } : {}),
+      ...(jenis
+        ? {
+            kategori: {
+              is: { jenis },
+            },
+          }
+        : {}),
+    };
+
+    // Urutan data
+    const orderBy: Prisma.KendaraanOrderByWithRelationInput = {
+      [sort]: order,
+    };
+
+    const skip = (page - 1) * limit;
+
+    const [kendaraan, total] = await Promise.all([
+      prisma.kendaraan.findMany({
+        where,
+        orderBy,
+        skip,
+        take: limit,
+        include: {
+          kategori: true,
+        },
+      }),
+      prisma.kendaraan.count({ where }),
+    ]);
 
     return res.status(200).json({
       success: true,
       data: kendaraan,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
     });
   } catch (error) {
     next(error);
   }
 }
+
 
 // GET: Menampilkan detail kendaraan
 export async function getKendaraanById(

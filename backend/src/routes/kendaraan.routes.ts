@@ -12,13 +12,15 @@ import { authorize } from "../middlewares/role.middleware.js";
 
 const router = Router();
 
-// Semua endpoint kendaraan hanya bisa diakses ADMIN
-router.use(authenticate, authorize("ADMIN"));
+router.use(authenticate);
 
+// GET: semua pengguna yang sudah login
 router.get("/", getAllKendaraan);
 router.get("/:id", getKendaraanById);
-router.post("/", createKendaraan);
-router.put("/:id", updateKendaraan);
-router.delete("/:id", deleteKendaraan);
+
+// POST, PUT, DELETE: hanya ADMIN
+router.post("/", authorize("ADMIN"), createKendaraan);
+router.put("/:id", authorize("ADMIN"), updateKendaraan);
+router.delete("/:id", authorize("ADMIN"), deleteKendaraan);
 
 export default router;

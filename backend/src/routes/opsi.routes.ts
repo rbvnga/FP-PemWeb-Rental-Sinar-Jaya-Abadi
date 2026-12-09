@@ -6,11 +6,10 @@ import {
   getOpsiPelanggan,
 } from "../controllers/opsi.controller.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
-import { authorize } from "../middlewares/role.middleware.js";
 
 const router = Router();
 
-router.use(authenticate, authorize("ADMIN"));
+router.use(authenticate);
 
 router.get("/kategori", getOpsiKategori);
 router.get("/kendaraan", getOpsiKendaraan);
