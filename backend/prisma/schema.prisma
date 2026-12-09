@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Hak akses pengguna aplikasi
+enum Role {
+  ADMIN
+  PELANGGAN
+
+  @@map("role")
+}
+
+// Jenis kategori kendaraan
+enum JenisKendaraan {
+  MOTOR
+  MOBIL
+
+  @@map("jenis_kendaraan")
+}
+
+// Status proses penyewaan
+enum StatusSewa {
+  DIAJUKAN
+  DISETUJUI
+  BERJALAN
+  DIKEMBALIKAN
+  DITOLAK
+  DIBATALKAN
+
+  @@map("status_sewa")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role
+  aktif        Boolean
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  pelanggan Pelanggan?
+  logStatus LogStatus[]
+
+  @@map("users")
+}
+
+model Pelanggan {
+  id     Int    @id @default(autoincrement())
+  userId Int?   @unique @map("user_id")
+  nama   String
+  noHp   String @map("no_hp")
+  noKtp  String @unique @map("no_ktp")
+
+  user      User?       @relation(fields: [userId], references: [id])
+  penyewaan Penyewaan[]
+
+  @@map("pelanggan")
+}
+
+model Kategori {
+  id    Int            @id @default(autoincrement())
+  nama  String         @unique
+  jenis JenisKendaraan
+
+  kendaraan Kendaraan[]
+
+  @@map("kategori")
+}
+
+model Kendaraan {
+  id           Int     @id @default(autoincrement())
+  kategoriId   Int     @map("kategori_id")
+  nama         String
+  merek        String
+  hargaPerHari Int     @map("harga_per_hari")
+  stokTotal    Int     @map("stok_total")
+  stokTersedia Int     @map("stok_tersedia")
+  aktif        Boolean @default(true)
+
+  kategori Kategori          @relation(fields: [kategoriId], references: [id])
+  detail   DetailPenyewaan[]
+
+  @@map("kendaraan")
+}
+
+model Penyewaan {
+  id             Int        @id @default(autoincrement())
+  kode           String     @unique
+  pelangganId    Int        @map("pelanggan_id")
+  tanggalMulai   DateTime   @map("tanggal_mulai") @db.Date
+  tanggalSelesai DateTime   @map("tanggal_selesai") @db.Date
+  tanggalKembali DateTime?  @map("tanggal_kembali") @db.Date
+  status         StatusSewa @default(DIAJUKAN)
+  totalBiaya     Int        @map("total_biaya")
+  denda          Int        @default(0)
+  alasanTolak    String?    @map("alasan_tolak")
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamp(6)
+
+  pelanggan Pelanggan         @relation(fields: [pelangganId], references: [id])
+  detail    DetailPenyewaan[]
+  logStatus LogStatus[]
+
+  @@map("penyewaan")
+}
+
+model DetailPenyewaan {
+  id           Int @id @default(autoincrement())
+  penyewaanId  Int @map("penyewaan_id")
+  kendaraanId  Int @map("kendaraan_id")
+  jumlah       Int
+  hargaPerHari Int @map("harga_per_hari")
+
+  penyewaan Penyewaan @relation(fields: [penyewaanId], references: [id], onDelete: Cascade)
+  kendaraan Kendaraan @relation(fields: [kendaraanId], references: [id])
+
+  @@unique([penyewaanId, kendaraanId])
+  @@map("detail_penyewaan")
+}
+
+model LogStatus {
+  id          Int         @id @default(autoincrement())
+  penyewaanId Int         @map("penyewaan_id")
+  userId      Int         @map("user_id")
+  dariStatus  StatusSewa? @map("dari_status")
+  keStatus    StatusSewa  @map("ke_status")
+  keterangan  String?
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamp(6)
+
+  penyewaan Penyewaan @relation(fields: [penyewaanId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@map("log_status")
+}
