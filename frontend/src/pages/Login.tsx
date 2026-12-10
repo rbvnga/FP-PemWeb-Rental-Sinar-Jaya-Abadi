@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { ApiError } from '../lib/api'
+
 
 export default function Login() {
   const { user, login } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  const registered = (location.state as { registered?: boolean } | null)?.registered === true
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -40,6 +43,12 @@ export default function Login() {
           <div className="mt-1 h-1.5 bg-mustard" />
         </div>
 
+      {registered && !error && (
+          <p role="status" className="border-2 border-ink bg-mustard/30 px-3 py-2 text-sm">
+            Pendaftaran berhasil. Silakan masuk.
+          </p>
+        )}
+        
         {error && (
           <p role="alert" className="border-2 border-racing bg-racing/10 px-3 py-2 text-sm text-racing">
             {error}
