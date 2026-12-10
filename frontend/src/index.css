@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #f4ecd8;
+  --color-paper: #fbf6e9;
+  --color-ink: #16212e;
+  --color-steel: #46627c;
+  --color-racing: #d6402a;
+  --color-flame: #f07a2b;
+  --color-mustard: #f2b630;
+
+  --font-display: "Bebas Neue", sans-serif;
+  --font-body: "Barlow", sans-serif;
+    --animate-drive: drive 7s linear infinite;
+  --animate-drive-slow: drive 11s linear infinite;
+  --animate-road: road 0.5s linear infinite;
+
+  @keyframes drive {
+    from { transform: translateX(-12rem); }
+    to { transform: translateX(100vw); }
+  }
+
+  @keyframes road {
+    to { background-position-x: -80px; }
+  }
+}
+
+body {
+  background-color: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
