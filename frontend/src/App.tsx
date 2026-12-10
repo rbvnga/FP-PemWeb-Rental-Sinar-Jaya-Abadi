@@ -5,13 +5,16 @@ import Forbidden from './pages/Forbidden'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
 import Placeholder from './pages/Placeholder'
+import Daftar from './pages/Daftar'
+
+<Route path="/daftar" element={<Daftar />} />
 
 export default function App() {
   return (
     <Routes>
       {/* Publik */}
       <Route path="/login" element={<Login />} />
-      <Route path="/daftar" element={<Placeholder title="Daftar Akun" />} />
+      <Route path="/daftar" element={<Daftar />} />
       <Route path="/403" element={<Forbidden />} />
 
       {/* Harus login */}

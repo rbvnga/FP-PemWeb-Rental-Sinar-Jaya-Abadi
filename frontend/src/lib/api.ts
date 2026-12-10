@@ -87,8 +87,10 @@ async function request<T>(method: Method, path: string, body?: unknown): Promise
 
   if (!response.ok) {
     const data = (payload ?? {}) as { message?: unknown; errors?: unknown }
-    const message =
-      typeof data.message === 'string' ? data.message : 'Terjadi kesalahan pada server.'
+      const message =
+      typeof data.message === 'string'
+        ? data.message
+        : `Terjadi kesalahan pada server (kode ${response.status}).`
     throw new ApiError(response.status, message, normalizeErrors(data.errors))
   }
 
