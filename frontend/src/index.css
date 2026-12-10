@@ -9,6 +9,10 @@
   --color-flame: #f07a2b;
   --color-mustard: #f2b630;
 
+  --animate-gauge: gauge 3.2s ease-in-out infinite alternate;
+  --animate-checker: checker 1.2s linear infinite;
+  --animate-checker-rev: checker-rev 1.2s linear infinite;
+
   --font-display: "Bebas Neue", sans-serif;
   --font-body: "Barlow", sans-serif;
     --animate-drive: drive 7s linear infinite;
@@ -18,8 +22,20 @@
   @keyframes drive {
     from { transform: translateX(-12rem); }
     to { transform: translateX(100vw); }
+    
+  }
+  @keyframes gauge {
+    from { transform: rotate(-100deg); }
+    to { transform: rotate(100deg); }
   }
 
+  @keyframes checker {
+    to { background-position-x: 24px; }
+  }
+
+  @keyframes checker-rev {
+    to { background-position-x: -24px; }
+  }
   @keyframes road {
     to { background-position-x: -80px; }
   }
