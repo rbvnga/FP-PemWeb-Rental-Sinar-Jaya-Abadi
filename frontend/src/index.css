@@ -1,1 +1,20 @@
 @import "tailwindcss";
+
+@theme {
+  --color-cream: #f4ecd8;
+  --color-paper: #fbf6e9;
+  --color-ink: #16212e;
+  --color-steel: #46627c;
+  --color-racing: #d6402a;
+  --color-flame: #f07a2b;
+  --color-mustard: #f2b630;
+
+  --font-display: "Bebas Neue", sans-serif;
+  --font-body: "Barlow", sans-serif;
+}
+
+body {
+  background-color: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}

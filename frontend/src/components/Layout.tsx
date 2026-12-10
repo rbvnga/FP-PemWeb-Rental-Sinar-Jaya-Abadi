@@ -26,11 +26,19 @@ export default function Layout() {
   }
 
   const items = MENU.filter((item) => user && item.roles.includes(user.role))
-    return (
-    <div className="min-h-screen bg-slate-50 text-slate-800">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
-          <span className="text-lg font-bold text-blue-700">RentalKu</span>
+    return ( 
+    <div className="min-h-screen">
+      <header className="border-b-4 border-mustard bg-ink text-cream">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-6 px-4 py-3">
+          <span className="flex items-center gap-2 font-display tracking-wide">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-cream text-xl text-ink">
+              47
+            </span>
+            <span className="leading-none">
+              <span className="block text-sm text-mustard">RENTAL</span>
+              <span className="block text-2xl">SINAR JAYA ABADI</span>
+            </span>
+          </span>
 
           <nav className="flex flex-1 flex-wrap gap-1">
             {items.map((item) => (
@@ -39,10 +47,8 @@ export default function Layout() {
                 to={item.to}
                 end={item.to === '/'}
                 className={({ isActive }) =>
-                  `rounded-md px-3 py-1.5 text-sm font-medium ${
-                    isActive
-                      ? 'bg-blue-50 text-blue-700'
-                      : 'text-slate-600 hover:bg-slate-100'
+                  `rounded px-3 py-1 font-display text-lg uppercase tracking-wide ${
+                    isActive ? 'bg-mustard text-ink' : 'text-cream hover:bg-steel'
                   }`
                 }
               >
@@ -53,14 +59,14 @@ export default function Layout() {
 
           {user && (
             <div className="flex items-center gap-3 text-sm">
-              <span className="text-slate-600">
+              <span>
                 {user.nama ?? user.email}{' '}
-                <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">{user.role}</span>
+                <span className="bg-racing px-1.5 py-0.5 text-xs font-semibold">{user.role}</span>
               </span>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-100"
+                className="border-2 border-cream px-3 py-1 font-display text-lg tracking-wide hover:bg-racing"
               >
                 Keluar
               </button>
@@ -74,4 +80,5 @@ export default function Layout() {
       </main>
     </div>
   )
+  
 }

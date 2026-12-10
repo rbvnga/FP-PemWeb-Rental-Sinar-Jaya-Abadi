@@ -28,53 +28,57 @@ export default function Login() {
       setSubmitting(false)
     }
   }
-    return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+  return (
+    <div className="flex min-h-screen items-center justify-center px-4">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-sm space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+        className="w-full max-w-sm space-y-4 border-4 border-ink bg-paper p-6 shadow-[8px_8px_0_0_var(--color-racing)]"
       >
-        <h1 className="text-2xl font-bold text-slate-800">Masuk ke RentalKu</h1>
+        <div>
+            <p className="font-display text-xl tracking-wide text-racing">Rental Sinar Jaya Abadi</p>
+            <h1 className="font-display text-5xl tracking-wide">Masuk</h1>
+          <div className="mt-1 h-1.5 bg-mustard" />
+        </div>
 
         {error && (
-          <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p role="alert" className="border-2 border-racing bg-racing/10 px-3 py-2 text-sm text-racing">
             {error}
           </p>
         )}
 
         <label className="block text-sm">
-          <span className="mb-1 block font-medium">Email</span>
+          <span className="mb-1 block font-semibold uppercase tracking-wide">Email</span>
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="w-full rounded-md border border-slate-300 px-3 py-2"
+            className="w-full border-2 border-ink bg-white px-3 py-2 focus:outline-none focus:ring-4 focus:ring-mustard"
           />
         </label>
 
         <label className="block text-sm">
-          <span className="mb-1 block font-medium">Password</span>
+          <span className="mb-1 block font-semibold uppercase tracking-wide">Password</span>
           <input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            className="w-full rounded-md border border-slate-300 px-3 py-2"
+            className="w-full border-2 border-ink bg-white px-3 py-2 focus:outline-none focus:ring-4 focus:ring-mustard"
           />
         </label>
 
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-md bg-blue-600 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+          className="w-full border-2 border-ink bg-racing py-2 font-display text-2xl tracking-wide text-cream shadow-[4px_4px_0_0_var(--color-ink)] hover:bg-flame disabled:opacity-60"
         >
           {submitting ? 'Memproses...' : 'Masuk'}
         </button>
 
-        <p className="text-center text-sm text-slate-600">
+        <p className="text-center text-sm">
           Belum punya akun?{' '}
-          <Link to="/daftar" className="text-blue-600 hover:underline">
+          <Link to="/daftar" className="font-semibold text-racing hover:underline">
             Daftar
           </Link>
         </p>
