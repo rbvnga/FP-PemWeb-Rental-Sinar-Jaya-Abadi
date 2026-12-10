@@ -11,6 +11,18 @@
 
   --font-display: "Bebas Neue", sans-serif;
   --font-body: "Barlow", sans-serif;
+    --animate-drive: drive 7s linear infinite;
+  --animate-drive-slow: drive 11s linear infinite;
+  --animate-road: road 0.5s linear infinite;
+
+  @keyframes drive {
+    from { transform: translateX(-12rem); }
+    to { transform: translateX(100vw); }
+  }
+
+  @keyframes road {
+    to { background-position-x: -80px; }
+  }
 }
 
 body {
