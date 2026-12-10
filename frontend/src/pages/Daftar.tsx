@@ -5,6 +5,7 @@ import Field from '../components/Field'
 import { useAuth } from '../context/AuthContext'
 import { api, ApiError } from '../lib/api'
 import type { FieldErrors } from '../types'
+import GaugePanel from '../components/GaugePanel'
 
 interface FormState {
   nama: string
@@ -51,7 +52,9 @@ export default function Daftar() {
       setSubmitting(false)
     }
   }  return (
-    <div className="flex min-h-screen items-center justify-center px-4 py-8">
+    <div className="grid min-h-screen lg:grid-cols-2">
+      <GaugePanel />
+      <div className="flex items-center justify-center px-4 py-8">
       <form
         onSubmit={handleSubmit}
         className="w-full max-w-sm space-y-4 border-4 border-ink bg-paper p-6 shadow-[8px_8px_0_0_var(--color-racing)]"
@@ -89,6 +92,7 @@ export default function Daftar() {
           </Link>
         </p>
       </form>
+      </div>
     </div>
   )
 }
