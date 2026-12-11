@@ -70,12 +70,18 @@ export default function KategoriPage() {
           </p>
         </div>
 
+        <div className="flex flex-col items-end gap-3">
+        <p className="font-display text-lg tracking-widest text-racing">
+            TOTAL: {kategori.length} KATEGORI
+        </p>
+
         <Link
-          to="/kategori/baru"
-          className="border-2 border-ink bg-racing px-5 py-2 font-display text-xl tracking-wide text-cream shadow-[4px_4px_0_0_var(--color-ink)] hover:bg-flame"
+            to="/kategori/baru"
+            className="border-2 border-ink bg-racing px-5 py-2 font-display text-xl tracking-wide text-cream shadow-[4px_4px_0_0_var(--color-ink)] hover:bg-flame"
         >
-          + Tambah Kategori
+            + Tambah Kategori
         </Link>
+        </div>
       </div>
 
       {error && (
@@ -163,9 +169,6 @@ export default function KategoriPage() {
         </table>
       </div>
 
-      <p className="text-sm text-steel">
-        Total: {kategori.length} kategori
-      </p>
     </section>
   )
 }

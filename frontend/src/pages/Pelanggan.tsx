@@ -186,13 +186,19 @@ export default function PelangganPage() {
           </p>
         </div>
 
+        <div className="flex flex-col items-end gap-3">
+        <p className="font-display text-lg tracking-widest text-racing">
+            TOTAL: {pelanggan.length} PELANGGAN
+        </p>
+
         <button
-          type="button"
-          onClick={openCreateModal}
-          className="border-2 border-ink bg-racing px-5 py-2 font-display text-xl tracking-wide text-cream shadow-[4px_4px_0_0_var(--color-ink)] hover:bg-flame"
+            type="button"
+            onClick={openCreateModal}
+            className="border-2 border-ink bg-racing px-5 py-2 font-display text-xl tracking-wide text-cream shadow-[4px_4px_0_0_var(--color-ink)] hover:bg-flame"
         >
-          + Tambah Pelanggan
+            + Tambah Pelanggan
         </button>
+        </div>
       </div>
 
       {error && !modalOpen && (
@@ -269,10 +275,6 @@ export default function PelangganPage() {
           </tbody>
         </table>
       </div>
-
-      <p className="text-sm text-steel">
-        Total: {pelanggan.length} pelanggan
-      </p>
 
       {modalOpen && (
         <div
