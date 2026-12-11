@@ -18,4 +18,7 @@ export const pelangganSchema = z.object({
     .regex(/^\d+$/, "Nomor KTP hanya boleh berisi angka."),
 });
 
-export const updatePelangganSchema = pelangganSchema.partial();
+export const updatePelangganSchema = z.object({
+  nama: z.string().trim().min(1, "Nama pelanggan wajib diisi.").optional(),
+  noHp: noHpSchema.optional(),
+}).strict();

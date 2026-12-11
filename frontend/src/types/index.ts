@@ -1,5 +1,7 @@
+
 export type Role = 'ADMIN' | 'PELANGGAN'
 export type JenisKendaraan = 'MOTOR' | 'MOBIL'
+
 export type StatusSewa =
   | 'DIAJUKAN'
   | 'DISETUJUI'
@@ -8,7 +10,7 @@ export type StatusSewa =
   | 'DITOLAK'
   | 'DIBATALKAN'
 
-  export interface Meta {
+export interface Meta {
   page: number
   limit: number
   total: number
@@ -40,6 +42,9 @@ export interface Kategori {
   id: number
   nama: string
   jenis: JenisKendaraan
+  _count?: {
+    kendaraan: number
+  }
 }
 
 export interface Kendaraan {
@@ -60,32 +65,9 @@ export interface Pelanggan {
   nama: string
   noHp: string
   noKtp: string
-}
-
-export interface Kategori {
-  id: number
-  nama: string
-  jenis: JenisKendaraan
-}
-
-export interface Kendaraan {
-  id: number
-  kategoriId: number
-  nama: string
-  merek: string
-  hargaPerHari: number
-  stokTotal: number
-  stokTersedia: number
-  aktif: boolean
-  kategori?: Kategori
-}
-
-export interface Pelanggan {
-  id: number
-  userId: number | null
-  nama: string
-  noHp: string
-  noKtp: string
+  _count?: {
+    penyewaan: number
+  }
 }
 
 export interface DetailPenyewaan {
