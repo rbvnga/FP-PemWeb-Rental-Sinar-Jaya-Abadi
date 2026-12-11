@@ -6,8 +6,10 @@ import Login from './pages/Login'
 import NotFound from './pages/NotFound'
 import Placeholder from './pages/Placeholder'
 import Daftar from './pages/Daftar'
+import KategoriPage from './pages/Kategori'
+import FormKategori from './pages/FormKategori'
+import PelangganPage from './pages/Pelanggan'
 
-<Route path="/daftar" element={<Daftar />} />
 
 export default function App() {
   return (
@@ -35,10 +37,10 @@ export default function App() {
           <Route path="/" element={<Placeholder title="Dashboard" />} />
           <Route path="/kendaraan/baru" element={<Placeholder title="Form Kendaraan" />} />
           <Route path="/kendaraan/:id/edit" element={<Placeholder title="Edit Kendaraan" />} />
-          <Route path="/kategori" element={<Placeholder title="Daftar Kategori" />} />
-          <Route path="/kategori/baru" element={<Placeholder title="Form Kategori" />} />
-          <Route path="/kategori/:id/edit" element={<Placeholder title="Edit Kategori" />} />
-          <Route path="/pelanggan" element={<Placeholder title="Daftar Pelanggan" />} />
+          <Route path="/kategori" element={<KategoriPage />} />
+          <Route path="/kategori/baru" element={<FormKategori />} />
+          <Route path="/kategori/:id/edit" element={<FormKategori />} />
+          <Route path="/pelanggan" element={<PelangganPage />} />
         </Route>
       </Route>
 

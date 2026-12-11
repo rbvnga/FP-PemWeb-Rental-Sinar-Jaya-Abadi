@@ -1,3 +1,4 @@
+import logoSJA from '../assets/sja-logo.webp'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import type { Role } from '../types'
@@ -31,9 +32,11 @@ export default function Layout() {
       <header className="border-b-4 border-mustard bg-ink text-cream">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-6 px-4 py-3">
           <span className="flex items-center gap-2 font-display tracking-wide">
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-cream text-xl text-ink">
-              47
-            </span>
+            <img
+              src={logoSJA}
+              alt="Logo Sinar Jaya Abadi"
+              className="h-14 w-14 shrink-0 object-contain"
+            />
             <span className="leading-none">
               <span className="block text-sm text-mustard">RENTAL</span>
               <span className="block text-2xl">SINAR JAYA ABADI</span>
