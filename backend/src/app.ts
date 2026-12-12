@@ -5,6 +5,7 @@ import kategoriRoutes from "./routes/kategori.routes.js";
 import kendaraanRoutes from "./routes/kendaraan.routes.js";
 import pelangganRoutes from "./routes/pelanggan.routes.js";
 import opsiRoutes from "./routes/opsi.routes.js";
+import dashboardRoutes from "./routes/dashboard.routes.js";
 import penyewaanRoutes from "./routes/penyewaan.routes.js";
 import { errorHandler } from "./middlewares/error.middleware.js";
 
@@ -18,6 +19,7 @@ app.use("/api/kategori", kategoriRoutes);
 app.use("/api/kendaraan", kendaraanRoutes);
 app.use("/api/pelanggan", pelangganRoutes);
 app.use("/api/opsi", opsiRoutes);
+
 app.use("/api/penyewaan", penyewaanRoutes);
 
 app.get("/api/health", (_req, res) => {

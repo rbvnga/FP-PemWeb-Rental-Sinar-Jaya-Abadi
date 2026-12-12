@@ -6,6 +6,7 @@ import Login from './pages/Login'
 import NotFound from './pages/NotFound'
 import Placeholder from './pages/Placeholder'
 import Daftar from './pages/Daftar'
+import Dashboard from './pages/Dashboard'
 import KendaraanDetail from './pages/KendaraanDetail'
 import KendaraanForm from './pages/KendaraanForm'
 import KendaraanList from './pages/KendaraanList'
@@ -37,7 +38,7 @@ export default function App() {
       {/* Khusus admin */}
       <Route element={<ProtectedRoute roles={['ADMIN']} />}>
         <Route element={<Layout />}>
-          <Route path="/" element={<Placeholder title="Dashboard" />} />
+          <Route path="/" element={<Dashboard />} />
           <Route path="/kendaraan/baru" element={<KendaraanForm />} />
           <Route path="/kendaraan/:id/edit" element={<KendaraanForm />} />
           <Route path="/kategori" element={<KategoriPage />} />
