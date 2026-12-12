@@ -6,6 +6,9 @@ import Login from './pages/Login'
 import NotFound from './pages/NotFound'
 import Placeholder from './pages/Placeholder'
 import Daftar from './pages/Daftar'
+import KendaraanDetail from './pages/KendaraanDetail'
+import KendaraanForm from './pages/KendaraanForm'
+import KendaraanList from './pages/KendaraanList'
 import KategoriPage from './pages/Kategori'
 import FormKategori from './pages/FormKategori'
 import PelangganPage from './pages/Pelanggan'
@@ -26,8 +29,8 @@ export default function App() {
           <Route path="/penyewaan/baru" element={<Placeholder title="Form Penyewaan" />} />
           <Route path="/penyewaan/:id" element={<Placeholder title="Detail Penyewaan" />} />
           <Route path="/penyewaan/:id/edit" element={<Placeholder title="Edit Penyewaan" />} />
-          <Route path="/kendaraan" element={<Placeholder title="Daftar Kendaraan" />} />
-          <Route path="/kendaraan/:id" element={<Placeholder title="Detail Kendaraan" />} />
+          <Route path="/kendaraan" element={<KendaraanList />} />
+          <Route path="/kendaraan/:id" element={<KendaraanDetail />} />
         </Route>
       </Route>
 
@@ -35,8 +38,8 @@ export default function App() {
       <Route element={<ProtectedRoute roles={['ADMIN']} />}>
         <Route element={<Layout />}>
           <Route path="/" element={<Placeholder title="Dashboard" />} />
-          <Route path="/kendaraan/baru" element={<Placeholder title="Form Kendaraan" />} />
-          <Route path="/kendaraan/:id/edit" element={<Placeholder title="Edit Kendaraan" />} />
+          <Route path="/kendaraan/baru" element={<KendaraanForm />} />
+          <Route path="/kendaraan/:id/edit" element={<KendaraanForm />} />
           <Route path="/kategori" element={<KategoriPage />} />
           <Route path="/kategori/baru" element={<FormKategori />} />
           <Route path="/kategori/:id/edit" element={<FormKategori />} />
