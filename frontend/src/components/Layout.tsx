@@ -2,6 +2,7 @@ import logoSJA from '../assets/sja-logo.webp'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import type { Role } from '../types'
+import VehicleFlyby from './VehicleFlyby'
 
 interface MenuItem {
   to: string
@@ -78,9 +79,12 @@ export default function Layout() {
         </div>
       </header>
 
+      
       <main className="mx-auto max-w-6xl px-4 py-6">
         <Outlet />
       </main>
+
+      <VehicleFlyby />
     </div>
   )
   

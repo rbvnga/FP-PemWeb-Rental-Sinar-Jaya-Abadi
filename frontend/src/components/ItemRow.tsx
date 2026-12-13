@@ -12,9 +12,23 @@ interface ItemRowProps {
   onRemove: (key: string) => void
 }
 
+const LABEL_JENIS = { MOBIL: 'Mobil', MOTOR: 'Motor' } as const
+
+function labelOpsi(o: OpsiKendaraan): string {
+  const jenis = o.kategori ? `${LABEL_JENIS[o.kategori.jenis]} · ` : ''
+  const stok = o.stokTersedia > 0 ? `stok ${o.stokTersedia}` : 'stok habis'
+  return `${jenis}${o.nama} (${o.merek}) · ${formatRupiah(o.hargaPerHari)}/hari · ${stok}`
+}
+
 export default function ItemRow({ item, options, takenIds, errors, canRemove, onChange, onRemove }: ItemRowProps) {
   const available = options.filter((o) => String(o.id) === item.kendaraanId || !takenIds.includes(String(o.id)))
   const errorClass = 'border-racing'
+
+  const kelompok = [
+    { judul: 'Mobil', daftar: available.filter((o) => o.kategori?.jenis === 'MOBIL') },
+    { judul: 'Motor', daftar: available.filter((o) => o.kategori?.jenis === 'MOTOR') },
+    { judul: 'Lainnya', daftar: available.filter((o) => !o.kategori) },
+  ].filter((k) => k.daftar.length > 0)
 
   return (
     <div className="flex flex-wrap items-start gap-3 border-2 border-ink/30 bg-cream/60 p-3">
@@ -27,10 +41,14 @@ export default function ItemRow({ item, options, takenIds, errors, canRemove, on
           className={`${filterInputClass} mt-1 font-normal normal-case ${errors.kendaraanId ? errorClass : ''}`}
         >
           <option value="">Pilih kendaraan...</option>
-          {available.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.nama} ({o.merek}) · {formatRupiah(o.hargaPerHari)}/hari · stok {o.stokTersedia}
-            </option>
+          {kelompok.map((k) => (
+            <optgroup key={k.judul} label={`${k.judul} (${k.daftar.length})`}>
+              {k.daftar.map((o) => (
+                <option key={o.id} value={o.id} disabled={o.stokTersedia <= 0}>
+                  {labelOpsi(o)}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
         {errors.kendaraanId && <span className="mt-1 text-sm font-normal normal-case text-racing">{errors.kendaraanId}</span>}

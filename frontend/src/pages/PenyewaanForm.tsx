@@ -6,9 +6,11 @@ import Field from '../components/Field'
 import { filterInputClass } from '../components/FilterBar'
 import ItemRow from '../components/ItemRow'
 import Loading from '../components/Loading'
+import SewaBerhasilDialog from '../components/SewaBerhasilDialog'
 import { useAuth } from '../context/AuthContext'
 import { api, ApiError } from '../lib/api'
 import { formatRupiah } from '../lib/format'
+import { jalankanEfekSewa, siapkanSuara } from '../lib/rentalEffect'
 import type { DataResponse, FieldErrors, Penyewaan, StatusSewa } from '../types'
 import type {
   ItemState,
@@ -53,8 +55,9 @@ export default function PenyewaanForm() {
   const [errors, setErrors] = useState<FieldErrors>({})
   const [message, setMessage] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [sukses, setSukses] = useState<{ id: number; kode: string; tanggalMulai: string } | null>(null)
 
-    useEffect(() => {
+  useEffect(() => {
     let cancelled = false
 
     async function load() {
@@ -116,7 +119,7 @@ export default function PenyewaanForm() {
     }
   }, [id, isAdmin, isEdit, reloadKey])
 
-    function updateItem(key: string, patch: Partial<Omit<ItemState, 'key'>>) {
+  function updateItem(key: string, patch: Partial<Omit<ItemState, 'key'>>) {
     setItems((prev) => prev.map((it) => (it.key === key ? { ...it, ...patch } : it)))
   }
   function addItem() {
@@ -140,17 +143,43 @@ export default function PenyewaanForm() {
   function validateLocal(): FieldErrors {
     const e: FieldErrors = {}
     if (isAdmin && !pelangganId) e.pelangganId = 'Pelanggan wajib dipilih.'
-    if (!tanggalMulai) e.tanggalMulai = 'Tanggal mulai wajib diisi.'
-    if (!tanggalSelesai) e.tanggalSelesai = 'Tanggal selesai wajib diisi.'
+
+    // Backend membandingkan dengan tanggal UTC hari ini, jadi form memakai acuan yang sama.
+    const hariIni = new Date().toISOString().slice(0, 10)
+
+    if (!tanggalMulai) {
+      e.tanggalMulai = 'Tanggal mulai wajib diisi.'
+    } else if (tanggalMulai < hariIni) {
+      e.tanggalMulai = 'Tanggal mulai tidak boleh di masa lalu.'
+    }
+
+    if (!tanggalSelesai) {
+      e.tanggalSelesai = 'Tanggal selesai wajib diisi.'
+    } else if (tanggalMulai && tanggalSelesai <= tanggalMulai) {
+      e.tanggalSelesai = 'Tanggal selesai harus setelah tanggal mulai.'
+    } else if (tanggalMulai) {
+      const hari = (Date.parse(tanggalSelesai) - Date.parse(tanggalMulai)) / 86_400_000
+      if (hari > 30) e.tanggalSelesai = 'Durasi penyewaan maksimal 30 hari.'
+    }
+
     items.forEach((it, i) => {
       if (!it.kendaraanId) e[`items.${i}.kendaraanId`] = 'Pilih kendaraan.'
+
       const jumlah = Number(it.jumlah)
-      if (!Number.isInteger(jumlah) || jumlah < 1) e[`items.${i}.jumlah`] = 'Jumlah minimal 1.'
+      if (!Number.isInteger(jumlah) || jumlah < 1) {
+        e[`items.${i}.jumlah`] = 'Jumlah minimal 1.'
+        return
+      }
+
+      const kendaraan = kendaraanOpsi.find((o) => String(o.id) === it.kendaraanId)
+      if (kendaraan && jumlah > kendaraan.stokTersedia) {
+        e[`items.${i}.jumlah`] = `Stok ${kendaraan.nama} hanya tersedia ${kendaraan.stokTersedia} unit.`
+      }
     })
     return e
   }
 
-    async function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setMessage('')
     const local = validateLocal()
@@ -164,14 +193,24 @@ export default function PenyewaanForm() {
       items: items.map((it) => ({ kendaraanId: Number(it.kendaraanId), jumlah: Number(it.jumlah) })),
     }
 
+    siapkanSuara() // izinkan suara selagi masih di dalam klik user
     setSubmitting(true)
     try {
       const res = isEdit
         ? await api.put<PenyewaanSaveResponse>(`/penyewaan/${id}`, payload)
         : await api.post<PenyewaanSaveResponse>('/penyewaan', payload)
-      navigate(`/penyewaan/${res.data.id}`, {
-        state: { success: res.message ?? 'Penyewaan berhasil disimpan.' },
-      })
+
+      if (isEdit) {
+        navigate(`/penyewaan/${res.data.id}`, {
+          state: { success: res.message ?? 'Penyewaan berhasil disimpan.' },
+        })
+        return
+      }
+
+      // Pengajuan baru: efek + dialog dulu, baru ke halaman detail saat dialog ditutup.
+      const pertama = kendaraanOpsi.find((o) => String(o.id) === items[0].kendaraanId)
+      jalankanEfekSewa(pertama?.kategori?.jenis ?? 'MOBIL')
+      setSukses({ id: res.data.id, kode: res.data.kode, tanggalMulai })
     } catch (err) {
       if (err instanceof ApiError) {
         setMessage(err.message)
@@ -183,7 +222,8 @@ export default function PenyewaanForm() {
       setSubmitting(false)
     }
   }
-    const title = isEdit ? 'Ubah Pengajuan' : 'Ajukan Sewa'
+
+  const title = isEdit ? 'Ubah Pengajuan' : 'Ajukan Sewa'
 
   if (loading) return <Loading text="Memuat form..." />
   if (loadError) return <ErrorAlert message={loadError} onRetry={() => setReloadKey((k) => k + 1)} />
@@ -309,6 +349,19 @@ export default function PenyewaanForm() {
           </Link>
         </div>
       </form>
+
+      {sukses && (
+        <SewaBerhasilDialog
+          kode={sukses.kode}
+          tanggalMulai={sukses.tanggalMulai}
+          olehAdmin={isAdmin}
+          onLanjut={() =>
+            navigate(`/penyewaan/${sukses.id}`, {
+              state: { success: 'Pengajuan sewa berhasil dikirim.' },
+            })
+          }
+        />
+      )}
     </div>
   )
 }
