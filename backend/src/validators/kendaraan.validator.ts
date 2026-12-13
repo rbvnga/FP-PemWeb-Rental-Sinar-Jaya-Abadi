@@ -28,6 +28,4 @@ export const kendaraanSchema = z.object({
     .nonnegative("Stok tidak boleh negatif."),
 });
 
-export const updateKendaraanSchema = kendaraanSchema.partial().extend({
-  aktif: z.boolean().optional(),
-});
+export const updateKendaraanSchema = kendaraanSchema.partial();

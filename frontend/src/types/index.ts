@@ -70,25 +70,6 @@ export interface Pelanggan {
   }
 }
 
-export interface OpsiKendaraan {
-  id: number
-  nama: string
-  merek: string
-  hargaPerHari: number
-  stokTersedia: number
-  kategori: {
-    id: number
-    nama: string
-    jenis: JenisKendaraan
-  }
-}
-
-export interface OpsiPelanggan {
-  id: number
-  nama: string
-  noHp: string
-}
-
 export interface DetailPenyewaan {
   id: number
   kendaraanId: number
@@ -130,5 +111,3 @@ export interface Penyewaan {
 export type FieldErrors = Record<string, string>
 export type RentalStatus = StatusSewa
 export type Rental = Penyewaan
-export type RentalItem = DetailPenyewaan
-export type RentalStatusLog = LogStatus

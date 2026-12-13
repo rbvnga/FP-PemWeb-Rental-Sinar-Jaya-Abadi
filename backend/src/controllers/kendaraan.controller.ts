@@ -173,23 +173,6 @@ export async function getKendaraanById(
       where: { id },
       include: {
         kategori: true,
-        detail: {
-          orderBy: { id: "desc" },
-          include: {
-            penyewaan: {
-              select: {
-                id: true,
-                kode: true,
-                status: true,
-                tanggalMulai: true,
-                tanggalSelesai: true,
-                pelanggan: {
-                  select: { nama: true },
-                },
-              },
-            },
-          },
-        },
       },
     });
 
@@ -200,12 +183,9 @@ export async function getKendaraanById(
       });
     }
 
-    // Riwayat penyewaan hanya boleh dilihat admin agar data pelanggan tidak bocor
-    const data = req.user?.role === "ADMIN" ? kendaraan : { ...kendaraan, detail: undefined };
-
     return res.status(200).json({
       success: true,
-      data,
+      data: kendaraan,
     });
   } catch (error) {
     next(error);

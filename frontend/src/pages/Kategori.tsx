@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { ApiError, api } from '../lib/api'
 import type { DataResponse, Kategori } from '../types'
 
 export default function KategoriPage() {
-  const location = useLocation()
-  const flash = (location.state as { message?: string } | null)?.message
   const [kategori, setKategori] = useState<Kategori[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -85,15 +83,6 @@ export default function KategoriPage() {
         </Link>
         </div>
       </div>
-
-      {flash && (
-        <p
-          role="status"
-          className="border-2 border-ink bg-mustard/30 px-4 py-3 text-sm"
-        >
-          {flash}
-        </p>
-      )}
 
       {error && (
         <p
