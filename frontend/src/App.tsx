@@ -13,7 +13,7 @@ import KendaraanList from './pages/KendaraanList'
 import KategoriPage from './pages/Kategori'
 import FormKategori from './pages/FormKategori'
 import PelangganPage from './pages/Pelanggan'
-
+import PenyewaanList from './pages/PenyewaanList'
 
 export default function App() {
   return (
@@ -26,7 +26,7 @@ export default function App() {
       {/* Harus login */}
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
-          <Route path="/penyewaan" element={<Placeholder title="Daftar Penyewaan" />} />
+          <Route path="/penyewaan" element={<PenyewaanList />} /> 
           <Route path="/penyewaan/baru" element={<Placeholder title="Form Penyewaan" />} />
           <Route path="/penyewaan/:id" element={<Placeholder title="Detail Penyewaan" />} />
           <Route path="/penyewaan/:id/edit" element={<Placeholder title="Edit Penyewaan" />} />
