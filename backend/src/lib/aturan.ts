@@ -32,14 +32,16 @@ export function hitungDurasi(
   if (hari < 1) {
     throw new AppError(
       "Tanggal selesai harus setelah tanggal mulai.",
-      400
+      400,
+      { tanggalSelesai: "Tanggal selesai harus setelah tanggal mulai." }
     );
   }
 
   if (hari > 30) {
     throw new AppError(
       "Durasi penyewaan maksimal 30 hari.",
-      422
+      422,
+      { tanggalSelesai: "Durasi penyewaan maksimal 30 hari." }
     );
   }
 
@@ -63,7 +65,8 @@ export function validasiTanggalMulai(
   if (mulai < hariIni) {
     throw new AppError(
       "Tanggal mulai tidak boleh di masa lalu.",
-      400
+      400,
+      { tanggalMulai: "Tanggal mulai tidak boleh di masa lalu." }
     );
   }
 }

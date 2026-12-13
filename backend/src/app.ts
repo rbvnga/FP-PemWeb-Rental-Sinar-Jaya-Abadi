@@ -11,7 +11,7 @@ import { errorHandler } from "./middlewares/error.middleware.js";
 
 const app = express();
 
-app.use(cors());
+app.use(cors({ origin: process.env.FRONTEND_ORIGIN ?? "http://localhost:5173" }));
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);
@@ -19,6 +19,7 @@ app.use("/api/kategori", kategoriRoutes);
 app.use("/api/kendaraan", kendaraanRoutes);
 app.use("/api/pelanggan", pelangganRoutes);
 app.use("/api/opsi", opsiRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 app.use("/api/penyewaan", penyewaanRoutes);
 

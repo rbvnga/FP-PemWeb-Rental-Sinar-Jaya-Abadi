@@ -6,7 +6,7 @@ import {
 
 import { prisma } from "../config/prisma.js";
 import { AppError } from "../lib/AppError.js";
-import { cekTransisi } from "../lib/transition.js";
+import { cekTransisi } from "../lib/transisi.js";
 
 import {
   hitungDurasi,
@@ -120,13 +120,23 @@ async function buatKode(
     String(sekarang.getDate()).padStart(2, "0"),
   ].join("");
 
-  const jumlah = await tx.penyewaan.count({
+  const prefix = `RNT-${tanggal}-`;
+
+  // Ambil nomor urut terbesar dari kode hari ini, bukan sekadar jumlah data.
+  // Ini mencegah kode duplikat ketika ada penyewaan yang dihapus.
+  const kodeHariIni = await tx.penyewaan.findMany({
     where: {
-      kode: { startsWith: `RNT-${tanggal}-` },
+      kode: { startsWith: prefix },
     },
+    select: { kode: true },
   });
 
-  return `RNT-${tanggal}-${String(jumlah + 1).padStart(3, "0")}`;
+  const nomorTerakhir = kodeHariIni.reduce((maks, item) => {
+    const nomor = Number(item.kode.slice(prefix.length));
+    return Number.isInteger(nomor) && nomor > maks ? nomor : maks;
+  }, 0);
+
+  return `${prefix}${String(nomorTerakhir + 1).padStart(3, "0")}`;
 }
 
 async function siapkanItems(
@@ -641,6 +651,15 @@ export async function kembalikanPenyewaan(
       );
     }
 
+    const tanggalKembaliDate = new Date(`${tanggalKembali}T00:00:00.000Z`);
+
+    if (tanggalKembaliDate < data.tanggalMulai) {
+      throw new AppError(
+        "Tanggal kembali tidak boleh sebelum tanggal mulai.",
+        400
+      );
+    }
+
     const denda = hitungDenda(
       tanggalKembali,
       data.tanggalSelesai.toISOString().slice(0, 10),
@@ -696,6 +715,13 @@ export async function batalPenyewaan(
     }
 
     cekPemilik(data, user);
+
+    if (user.role !== "ADMIN" && data.status !== StatusSewa.DIAJUKAN) {
+      throw new AppError(
+        "Pelanggan hanya dapat membatalkan saat status DIAJUKAN.",
+        403
+      );
+    }
 
     if (
       data.status !== StatusSewa.DIAJUKAN &&
