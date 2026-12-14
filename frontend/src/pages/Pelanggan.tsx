@@ -2,6 +2,10 @@ import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent, ChangeEvent } from 'react'
 import { ApiError, api } from '../lib/api'
 import type { DataResponse, FieldErrors, Pelanggan } from '../types'
+import DataTable from '../components/DataTable'
+import type { Column } from '../components/DataTable'
+import EmptyState from '../components/EmptyState'
+import Loading from '../components/Loading'
 
 interface FormData {
   nama: string
@@ -171,110 +175,100 @@ export default function PelangganPage() {
     }
   }
 
+  const columns: Column<Pelanggan>[] = [
+  {
+    header: 'No.',
+    render: (item) => pelanggan.indexOf(item) + 1,
+  },
+  {
+    header: 'Nama Pelanggan',
+    render: (item) => <span className="font-semibold">{item.nama}</span>,
+  },
+  {
+    header: 'Nomor HP',
+    render: (item) => item.noHp,
+  },
+  {
+    header: 'Nomor KTP',
+    render: (item) => item.noKtp,
+  },
+  {
+    header: 'Riwayat Sewa',
+    render: (item) => `${item._count?.penyewaan ?? 0} transaksi`,
+  },
+  {
+    header: 'Aksi',
+    render: (item) => (
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => openEditModal(item)}
+          className="border-2 border-ink px-2 py-0.5 text-xs font-semibold hover:bg-mustard"
+        >
+          Ubah
+        </button>
+
+        <button
+          type="button"
+          disabled={deletingId === item.id}
+          onClick={() => void handleDelete(item)}
+          className="border-2 border-racing px-2 py-0.5 text-xs font-semibold text-racing hover:bg-racing hover:text-cream disabled:opacity-50"
+        >
+          {deletingId === item.id ? 'Menghapus...' : 'Hapus'}
+        </button>
+      </div>
+    ),
+  },
+]
+
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-display text-lg tracking-widest text-racing">
-            MASTER DATA
-          </p>
           <h1 className="font-display text-5xl tracking-wide">
             Data Pelanggan
           </h1>
-          <p className="mt-1 text-sm text-steel">
-            Kelola informasi pelanggan Rental Sinar Jaya Abadi.
-          </p>
+          <div className="mt-1 h-1.5 w-24 bg-mustard" />
         </div>
 
         <div className="flex flex-col items-end gap-3">
-        <p className="font-display text-lg tracking-widest text-racing">
+          <p className="font-display text-lg tracking-widest text-racing">
             TOTAL: {pelanggan.length} PELANGGAN
-        </p>
+          </p>
 
-        <button
+          <button
             type="button"
             onClick={openCreateModal}
-            className="border-2 border-ink bg-racing px-5 py-2 font-display text-xl tracking-wide text-cream shadow-[4px_4px_0_0_var(--color-ink)] hover:bg-flame"
-        >
-            + Tambah Pelanggan
-        </button>
+            className="border-2 border-ink bg-racing px-4 py-2 font-display text-xl tracking-wide text-cream shadow-[4px_4px_0_0_var(--color-ink)] hover:bg-flame"
+          >
+            + Tambah pelanggan
+          </button>
         </div>
       </div>
 
       {error && !modalOpen && (
         <p
           role="alert"
-          className="border-2 border-racing bg-racing/10 px-4 py-3 text-sm text-racing"
+          className="mb-4 border-2 border-racing bg-racing/10 px-4 py-3 text-sm text-racing"
         >
           {error}
         </p>
       )}
 
-      <div className="overflow-x-auto border-2 border-ink bg-white shadow-[5px_5px_0_0_var(--color-ink)]">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-ink text-cream">
-            <tr>
-              <th className="px-4 py-3">No.</th>
-              <th className="px-4 py-3">Nama Pelanggan</th>
-              <th className="px-4 py-3">Nomor HP</th>
-              <th className="px-4 py-3">Nomor KTP</th>
-              <th className="px-4 py-3">Riwayat Sewa</th>
-              <th className="px-4 py-3 text-center">Aksi</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {loading ? (
-              <tr>
-                <td colSpan={6} className="px-4 py-8 text-center">
-                  Memuat data pelanggan...
-                </td>
-              </tr>
-            ) : pelanggan.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-steel">
-                  Belum ada data pelanggan.
-                </td>
-              </tr>
-            ) : (
-              pelanggan.map((item, index) => (
-                <tr
-                  key={item.id}
-                  className="border-t border-slate-200 hover:bg-cream/60"
-                >
-                  <td className="px-4 py-3">{index + 1}</td>
-                  <td className="px-4 py-3 font-semibold">{item.nama}</td>
-                  <td className="px-4 py-3">{item.noHp}</td>
-                  <td className="px-4 py-3">{item.noKtp}</td>
-                  <td className="px-4 py-3">
-                    {item._count?.penyewaan ?? 0} transaksi
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex justify-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(item)}
-                        className="border border-ink bg-mustard px-3 py-1 font-semibold hover:bg-amber-300"
-                      >
-                        Edit
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={deletingId === item.id}
-                        onClick={() => void handleDelete(item)}
-                        className="border border-ink bg-racing px-3 py-1 font-semibold text-white hover:bg-flame disabled:opacity-50"
-                      >
-                        {deletingId === item.id ? 'Menghapus...' : 'Hapus'}
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+      {loading ? (
+        <Loading />
+      ) : pelanggan.length === 0 ? (
+        <EmptyState
+          title="Pelanggan tidak ditemukan"
+          message="Belum ada data pelanggan yang tersedia."
+        />
+      ) : (
+        <DataTable
+          columns={columns}
+          rows={pelanggan}
+          rowKey={(item) => item.id}
+        />
+      )}
 
       {modalOpen && (
         <div
