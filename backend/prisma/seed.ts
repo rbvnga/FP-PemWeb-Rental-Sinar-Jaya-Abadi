@@ -1,4 +1,3 @@
-
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
@@ -12,6 +11,8 @@ import {
 const connectionString = process.env.DATABASE_URL;
 const adminEmail = process.env.SEED_ADMIN_EMAIL;
 const adminPassword = process.env.SEED_ADMIN_PASSWORD;
+const admin2Email = process.env.SEED_ADMIN2_EMAIL;
+const admin2Password = process.env.SEED_ADMIN2_PASSWORD;
 
 if (!connectionString) {
   throw new Error("DATABASE_URL belum diatur di file .env");
@@ -19,6 +20,16 @@ if (!connectionString) {
 
 if (!adminEmail || !adminPassword) {
   throw new Error("SEED_ADMIN_EMAIL atau SEED_ADMIN_PASSWORD belum diatur di .env");
+}
+
+if (admin2Email && admin2Email === adminEmail) {
+  throw new Error("Email admin kedua harus berbeda dari admin pertama.");
+}
+
+if (Boolean(admin2Email) !== Boolean(admin2Password)) {
+  throw new Error(
+    "SEED_ADMIN2_EMAIL dan SEED_ADMIN2_PASSWORD harus diisi bersamaan.",
+  );
 }
 
 const adapter = new PrismaPg({ connectionString });
@@ -53,6 +64,36 @@ async function main() {
 
   console.log("Akun admin berhasil disiapkan.");
 
+  //Akun admin kedua
+  if (admin2Email && admin2Password) {
+    if (admin2Email === adminEmail) {
+      throw new Error("Email admin kedua harus berbeda dari admin pertama.");
+    }
+
+    const admin2PasswordHash = await bcrypt.hash(admin2Password, 10);
+
+    await prisma.user.upsert({
+      where: { email: admin2Email },
+      update: {
+        passwordHash: admin2PasswordHash,
+        role: Role.ADMIN,
+        aktif: true,
+      },
+      create: {
+        email: admin2Email,
+        passwordHash: admin2PasswordHash,
+        role: Role.ADMIN,
+        aktif: true,
+      },
+    });
+
+    console.log("Akun admin kedua berhasil disiapkan.");
+  } else if (admin2Email || admin2Password) {
+    throw new Error(
+      "SEED_ADMIN2_EMAIL dan SEED_ADMIN2_PASSWORD harus diisi bersamaan.",
+    );
+  }
+  
   // 2. Akun dan data pelanggan
   const customerPasswordHash = await bcrypt.hash("pelanggan123", 10);
 
