@@ -84,6 +84,11 @@ export interface LogStatus {
   keStatus: StatusSewa
   keterangan: string | null
   createdAt: string
+  user?: {
+    id: number
+    email: string
+    role: Role
+  } | null
 }
 
 export interface Penyewaan {
@@ -104,3 +109,5 @@ export interface Penyewaan {
 }
 
 export type FieldErrors = Record<string, string>
+export type RentalStatus = StatusSewa
+export type Rental = Penyewaan

@@ -5,6 +5,7 @@ import Forbidden from './pages/Forbidden'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
 import Placeholder from './pages/Placeholder'
+import RentalDetail from './pages/RentalDetail'
 import Daftar from './pages/Daftar'
 import Dashboard from './pages/Dashboard'
 import KendaraanDetail from './pages/KendaraanDetail'
@@ -28,7 +29,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/penyewaan" element={<Placeholder title="Daftar Penyewaan" />} />
           <Route path="/penyewaan/baru" element={<Placeholder title="Form Penyewaan" />} />
-          <Route path="/penyewaan/:id" element={<Placeholder title="Detail Penyewaan" />} />
+          <Route path="/penyewaan/:id" element={<RentalDetail />} />
           <Route path="/penyewaan/:id/edit" element={<Placeholder title="Edit Penyewaan" />} />
           <Route path="/kendaraan" element={<KendaraanList />} />
           <Route path="/kendaraan/:id" element={<KendaraanDetail />} />
