@@ -398,7 +398,7 @@ Pengujian dilakukan melalui antarmuka aplikasi untuk memastikan fitur berjalan s
 | 3 | Login sebagai admin dan setujui pengajuan. | Status berubah menjadi DISETUJUI dan stok berkurang sesuai jumlah kendaraan. | ![uji1-03-disetujui](screenshots/uji1-03-disetujui.png), ![uji1-04-stok-berkurang](screenshots/uji1-04-stok-berkurang.png) |
 | 4 | Admin melakukan serah terima kendaraan. | Status berubah menjadi BERJALAN. | ![uji1-05-berjalan](screenshots/uji1-05-berjalan.png) |
 | 5 | Admin memproses pengembalian tepat waktu. | Status berubah menjadi DIKEMBALIKAN, denda bernilai nol, dan stok kendaraan kembali seperti semula. | ![uji1-06-dikembalikan](screenshots/uji1-06-dikembalikan.png) ![uji1-07-stok-kembali](screenshots/uji1-07-stok-kembali.png) |
-| 6 | Ulangi proses dengan tanggal pengembalian dua hari terlambat. | Sistem menghitung denda sesuai rumus dan menampilkan nominal denda pada detail penyewaan. | [uji1-08-stok-denda](screenshots/uji1-08-stok-denda.png) [uji1-08-stok-denda1](screenshots/uji1-08-stok-denda1.png) |
+| 6 | Ulangi proses dengan tanggal pengembalian dua hari terlambat. | Sistem menghitung denda sesuai rumus dan menampilkan nominal denda pada detail penyewaan. | [uji1-08-stok-denda](screenshots/uji1-08-denda.png) [uji1-08-stok-denda1](screenshots/uji1-08-denda1.png) |
 
 ## 4.2 Skenario 2: Positive Case dan Negative Case
 
