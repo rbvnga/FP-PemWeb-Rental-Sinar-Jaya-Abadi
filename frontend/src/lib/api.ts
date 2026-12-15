@@ -60,19 +60,25 @@ function normalizeErrors(raw: unknown): FieldErrors {
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
-async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
+async function request<T>(method: Method, path: string, body?: unknown, isForm = false): Promise<T> {
   const headers: Record<string, string> = {}
   const token = getToken()
 
   if (token) headers.Authorization = `Bearer ${token}`
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  // FormData mengatur Content-Type (beserta boundary) sendiri, jangan di-set manual.
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
 
   let response: Response
   try {
     response = await fetch(`${BASE_URL}${path}`, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body:
+        body === undefined
+          ? undefined
+          : isForm
+            ? (body as FormData)
+            : JSON.stringify(body),
     })
   } catch {
     throw new ApiError(0, 'Tidak dapat terhubung ke server. Pastikan backend berjalan.')
@@ -103,6 +109,8 @@ export const api = {
   put: <T>(path: string, body?: unknown) => request<T>('PUT', path, body),
   patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, body),
   delete: <T>(path: string) => request<T>('DELETE', path),
+  // Unggah multipart (mis. gambar kendaraan) tanpa menyetel Content-Type manual.
+  postForm: <T>(path: string, formData: FormData) => request<T>('POST', path, formData, true),
 }
 
 export function buildQuery(params: Record<string, string | number | undefined>): string {

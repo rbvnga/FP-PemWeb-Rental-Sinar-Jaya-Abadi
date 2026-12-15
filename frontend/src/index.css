@@ -69,3 +69,31 @@ body {
 @keyframes vehicle-wheel {
   to { transform: rotate(360deg); }
 }
+
+/* ===== Landing page ===== */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Jendela katalog: bisa digulir manual (scrollbar tetap ada). Gulir otomatis dan
+   penyambungan ujung rantai dilakukan di KatalogBerjalan.tsx */
+.marquee {
+  overflow-x: auto;
+  scrollbar-color: var(--color-ink) var(--color-fog);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  /* Tanpa animasi, katalog digulir manual tanpa salinan */
+  .marquee-salinan {
+    display: none;
+  }
+}

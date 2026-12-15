@@ -9,3 +9,7 @@ node_modules
 
 # Build output
 dist/
+
+# File upload (isi folder upload tidak ikut di-commit)
+uploads/*
+!uploads/.gitkeep
