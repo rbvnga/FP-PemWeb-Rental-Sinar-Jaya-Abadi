@@ -2,6 +2,15 @@
 import type { Request, Response, NextFunction } from "express";
 import { Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../config/prisma.js";
+import { AppError } from "../lib/AppError.js";
+import {
+  deteksiEkstensiGambar,
+  hapusFileGambar,
+  namaFileGambar,
+  prosesGambarKendaraan,
+  simpanFileGambar,
+  urlGambar,
+} from "../lib/gambar.js";
 import {
   kendaraanSchema,
   updateKendaraanSchema,
@@ -256,7 +265,8 @@ export async function updateKendaraan(
     }
 
     const validation = updateKendaraanSchema.safeParse(req.body);
-
+    console.log("PUT kendaraan", req.body, validation.success ? validation.data : validation.error.issues);
+    
     if (
       !validation.success ||
       Object.keys(validation.data ?? {}).length === 0
@@ -353,9 +363,18 @@ export async function deleteKendaraan(
       });
     }
 
+    // Simpan URL gambar lama agar file-nya bisa dibersihkan setelah data terhapus.
+    const existing = await prisma.kendaraan.findUnique({
+      where: { id },
+      select: { gambarUrl: true },
+    });
+
     await prisma.kendaraan.delete({
       where: { id },
     });
+
+    // Best effort: kegagalan menghapus file tidak menggagalkan penghapusan data.
+    await hapusFileGambar(existing?.gambarUrl);
 
     return res.status(200).json({
       success: true,
@@ -382,6 +401,124 @@ export async function deleteKendaraan(
       });
     }
 
+    next(error);
+  }
+}
+
+// POST: Unggah / ganti gambar kendaraan (multipart, field "gambar")
+export async function uploadGambarKendaraan(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "ID kendaraan tidak valid.",
+      });
+    }
+
+    const file = req.file;
+
+    if (!file) {
+      throw new AppError("File gambar wajib diunggah.", 400, {
+        gambar: "File gambar wajib diunggah.",
+      });
+    }
+
+    // Periksa isi file sebenarnya, bukan hanya MIME/ekstensi dari klien.
+    if (!deteksiEkstensiGambar(file.buffer)) {
+      throw new AppError(
+        "File bukan gambar JPEG, PNG, atau WEBP yang valid.",
+        400,
+        { gambar: "File bukan gambar JPEG, PNG, atau WEBP yang valid." }
+      );
+    }
+
+    const existing = await prisma.kendaraan.findUnique({
+      where: { id },
+      select: { id: true, gambarUrl: true },
+    });
+
+    if (!existing) {
+      throw new AppError("Kendaraan tidak ditemukan.", 404);
+    }
+
+    // Seragamkan ke WebP 800x600; file asli tidak pernah disimpan.
+    const hasilGambar = await prosesGambarKendaraan(file.buffer);
+    const namaFile = namaFileGambar(id, "webp");
+    const gambarUrlBaru = urlGambar(namaFile);
+
+    try {
+      await simpanFileGambar(namaFile, hasilGambar);
+
+      const kendaraan = await prisma.kendaraan.update({
+        where: { id },
+        data: { gambarUrl: gambarUrlBaru },
+        include: { kategori: true },
+      });
+
+      // Ganti gambar: file lama dihapus setelah data baru tersimpan.
+      await hapusFileGambar(existing.gambarUrl);
+
+      return res.status(200).json({
+        success: true,
+        message: "Gambar kendaraan berhasil disimpan.",
+        data: kendaraan,
+      });
+    } catch (error) {
+      // Bila penyimpanan database gagal, hapus file yang sudah ditulis.
+      await hapusFileGambar(gambarUrlBaru);
+      throw error;
+    }
+  } catch (error) {
+    next(error);
+  }
+}
+
+// DELETE: Hapus gambar kendaraan
+export async function deleteGambarKendaraan(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "ID kendaraan tidak valid.",
+      });
+    }
+
+    const existing = await prisma.kendaraan.findUnique({
+      where: { id },
+      select: { id: true, gambarUrl: true },
+    });
+
+    if (!existing) {
+      throw new AppError("Kendaraan tidak ditemukan.", 404);
+    }
+
+    const kendaraan = await prisma.kendaraan.update({
+      where: { id },
+      data: { gambarUrl: null },
+      include: { kategori: true },
+    });
+
+    // Best effort: file lama boleh saja sudah tidak ada.
+    await hapusFileGambar(existing.gambarUrl);
+
+    return res.status(200).json({
+      success: true,
+      message: "Gambar kendaraan berhasil dihapus.",
+      data: kendaraan,
+    });
+  } catch (error) {
     next(error);
   }
 }

@@ -182,18 +182,10 @@ export default function RentalDetail() {
   return (
     <div className="space-y-6">
       <div className="space-y-4">
-        <Link to="/penyewaan" className={BACK_BUTTON}>
-          ‹ Kembali ke penyewaan
-        </Link>
-
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="font-display text-5xl tracking-wide">Detail Penyewaan</h1>
-            <p className="mt-1 flex flex-wrap items-center gap-3">
-              <span className="font-display text-2xl tracking-wide text-racing">{rental.kode}</span>
-              <StatusBadge status={rental.status} />
-            </p>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link to="/penyewaan" className={BACK_BUTTON}>
+            ‹ Kembali ke penyewaan
+          </Link>
 
           {rental.status === 'DIAJUKAN' && (
             <button
@@ -204,6 +196,12 @@ export default function RentalDetail() {
               Ubah
             </button>
           )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <h1 className="font-display text-5xl tracking-wide">Detail Penyewaan</h1>
+          <span className="font-display text-2xl tracking-wide text-racing">{rental.kode}</span>
+          <StatusBadge status={rental.status} />
         </div>
       </div>
 
