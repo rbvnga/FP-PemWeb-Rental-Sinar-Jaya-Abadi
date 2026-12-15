@@ -437,11 +437,11 @@ Pengujian dilakukan melalui antarmuka aplikasi untuk memastikan fitur berjalan s
 
 | No. | Langkah Pengujian | Hasil yang Diharapkan | Bukti |
 |---|---|---|---|
-| 1 | Login sebagai admin dan buka dashboard. Catat jumlah penyewaan berdasarkan status dan total pengajuan. | Dashboard menampilkan ringkasan seluruh data penyewaan. | `uji3-01-dashboard.png` |
-| 2 | Buka halaman penyewaan, filter status DIAJUKAN, lalu catat total data. | Total data sesuai dengan jumlah DIAJUKAN pada dashboard, termasuk data di halaman lain. | `uji3-02-filter-diajukan.png` |
-| 3 | Ulangi pemeriksaan untuk status DISETUJUI, BERJALAN, DIKEMBALIKAN, DITOLAK, dan DIBATALKAN. | Seluruh jumlah data sesuai dengan rekap dashboard. | `uji3-03-filter-lain.png` |
-| 4 | Buka daftar penyewaan tanpa filter dan pindah ke halaman kedua atau ketiga. | Total seluruh data tetap sesuai dengan total pengajuan pada dashboard. | `uji3-04-halaman-lain.png` |
-| 5 | Biarkan dashboard terbuka, kemudian ubah status penyewaan melalui tab lain. | Dashboard memperbarui data secara otomatis dalam interval sekitar tujuh detik. | `uji3-05-auto-refresh-sebelum.png`, `uji3-06-auto-refresh-sesudah.png` |
-| 6 | Bandingkan informasi stok per kategori pada dashboard dengan halaman kendaraan. | Stok total, stok tersedia, dan stok terpakai sesuai dengan data kendaraan. | `uji3-07-stok-kategori.png` |
+| 1 | Login sebagai admin dan buka dashboard. Catat jumlah penyewaan berdasarkan status dan total pengajuan. | Dashboard menampilkan ringkasan seluruh data penyewaan. | <img src="screenshots/uji3-01-dashboard.png.jpeg" width="300"><br><img src="screenshots/uji3-01-dashboard-2.png.jpeg" width="300"> |
+| 2 | Buka halaman penyewaan, filter status DIAJUKAN, lalu catat total data. | Total data sesuai dengan jumlah DIAJUKAN pada dashboard, termasuk data di halaman lain. | <img src="screenshots/uji3-02-filter-diajukan.png.jpeg" width="300"> |
+| 3 | Ulangi pemeriksaan untuk status DISETUJUI, BERJALAN, DIKEMBALIKAN, DITOLAK, dan DIBATALKAN. | Seluruh jumlah data sesuai dengan rekap dashboard. | <img src="screenshots/uji3-03-filter-lain.png.jpeg" width="300"> |
+| 4 | Buka daftar penyewaan tanpa filter dan pindah ke halaman kedua atau ketiga. | Total seluruh data tetap sesuai dengan total pengajuan pada dashboard. | <img src="screenshots/uji3-04-halaman-lain.png.jpeg" width="300"> |
+| 5 | Biarkan dashboard terbuka, kemudian ubah status penyewaan melalui tab lain. | Dashboard memperbarui data secara otomatis dalam interval sekitar tujuh detik. | Sebelum:<br><img src="screenshots/uji3-05-auto-refresh-sebelum.png.jpeg" width="300"><br>Sesudah:<br><img src="screenshots/uji3-06-auto-refresh-sesudah.png.jpeg" width="300"> |
+| 6 | Bandingkan informasi stok per kategori pada dashboard dengan halaman kendaraan. | Stok total, stok tersedia, dan stok terpakai sesuai dengan data kendaraan. | <img src="screenshots/uji3-07-stok-kategori.png.jpeg" width="300"> |
 
 Dashboard mengambil data agregasi dari seluruh record database melalui backend. Rekap status menggunakan pengelompokan berdasarkan status
