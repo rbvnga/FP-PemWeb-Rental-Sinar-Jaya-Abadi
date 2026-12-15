@@ -19,7 +19,7 @@ app.use("/api/kategori", kategoriRoutes);
 app.use("/api/kendaraan", kendaraanRoutes);
 app.use("/api/pelanggan", pelangganRoutes);
 app.use("/api/opsi", opsiRoutes);
-
+app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/penyewaan", penyewaanRoutes);
 
 app.get("/api/health", (_req, res) => {
