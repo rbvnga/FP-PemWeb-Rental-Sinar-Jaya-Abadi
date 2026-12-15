@@ -406,7 +406,7 @@ Pengujian dilakukan melalui antarmuka aplikasi untuk memastikan fitur berjalan s
 
 | No. | Kasus Pengujian | Hasil yang Diharapkan | Bukti |
 |---|---|---|---|
-| P1 | Pelanggan mendaftarkan akun baru. | Akun dan profil pelanggan berhasil dibuat dan pelanggan dapat login. | `uji2-p1-daftar.png` |
+| P1 | Pelanggan mendaftarkan akun baru. | Akun dan profil pelanggan berhasil dibuat dan pelanggan dapat login. | ![alt text](screenshots/uji2-p1-daftar.png) |
 | P2 | Admin menolak pengajuan dengan alasan penolakan. | Status berubah menjadi DITOLAK, alasan tersimpan, dan stok tidak berubah. | ![P2 - Admin Menolak Pengajuan](screenshots/uji2-p2-tolak.png) |
 | P3 | Pelanggan membatalkan pengajuan berstatus DIAJUKAN. | Status berubah menjadi DIBATALKAN dan stok tidak berubah. | ![P3 - Pelanggan Membatalkan Pengajuan](screenshots/uji2-p3-batal.png) |
 | P4 | Admin membatalkan pengajuan berstatus DISETUJUI. | Status berubah menjadi DIBATALKAN dan stok kendaraan dikembalikan. | ![P4 - Pembatalan Penyewaan Disetujui](screenshots/uji2-p4-batal-disetujui.png) |
@@ -417,9 +417,9 @@ Pengujian dilakukan melalui antarmuka aplikasi untuk memastikan fitur berjalan s
 
 | No. | Kasus Pengujian | Hasil yang Diharapkan | Bukti |
 |---|---|---|---|
-| N1 | Admin tidak dapat menyetujui penyewaan yang stoknya tidak mencukupi | Tidak dapat disetujui | ![uji2-n1-stok-kurang] (uji2-n1-stok-kurang.png) |
-| N2 | Admin tidak dapat menyetujui yang sudah dalam status DISETUJUI | Tidak terdapat tombol DISETUJUI | ![uji2-n2-setujui-ulang] (uji2-n2-setujui-ulang.png) |
-| N3 | Admin tidak dapat melakukan serah terima pada status DISETUJUI | Tidak terdapat tombol serah terima kendaraan | ![uji2-n3-transisi] (uji2-n3-transisi.png) |
+| N1 | Admin menyetujui pengajuan satu Avanza dan satu Innova ketika stok Innova tidak mencukupi. | Persetujuan ditolak dengan HTTP 422, status tetap DIAJUKAN, dan stok Avanza tidak berubah karena transaksi dibatalkan. | `uji2-n1-stok-kurang.png`, `uji2-n1-stok-avanza.png` |
+| N2 | Admin mengirim ulang aksi persetujuan pada pengajuan yang sudah DISETUJUI. | Sistem menolak dengan HTTP 409 dan stok tidak berkurang dua kali. | `uji2-n2-setujui-ulang.png` |
+| N3 | Admin melakukan serah terima pada pengajuan yang masih DIAJUKAN. | Sistem menolak perpindahan status dengan HTTP 409. | `uji2-n3-transisi.png` |
 | N4 | Admin memproses pengembalian pada penyewaan yang belum BERJALAN. | Sistem menolak proses pengembalian dengan HTTP 409. | `uji2-n4-kembalikan.png` |
 | N5 | Pelanggan membuat pengajuan dengan tanggal mulai di masa lalu. | Sistem menolak pengajuan dengan HTTP 400. | `uji2-n5-tanggal.png` |
 | N6 | Pelanggan membuat pengajuan dengan durasi lebih dari 30 hari. | Sistem menolak pengajuan dengan HTTP 422. | `uji2-n6-durasi.png` |
@@ -429,7 +429,7 @@ Pengujian dilakukan melalui antarmuka aplikasi untuk memastikan fitur berjalan s
 | N10 | Pelanggan membuka halaman khusus admin seperti `/kategori` atau `/pelanggan`. | Pengguna diarahkan ke halaman 403. | `uji2-n10-403.png` |
 | N11 | Admin menghapus kategori yang masih digunakan kendaraan. | Sistem menolak penghapusan dengan HTTP 409. | ![N11 - Hapus Kategori](screenshots/uji2-n11-hapus-kategori.png) |
 | N12 | Pengguna mendaftar menggunakan email atau nomor KTP yang sudah terdaftar. | Sistem menolak pendaftaran karena data duplikat. | ![N12 - Data Duplikat](screenshots/uji2-n12-duplikat.png) |
-| N13 | Pengguna login menggunakan password yang salah. | Login gagal dan pesan kesalahan ditampilkan. | `uji2-n13-login-salah.png` |
+| N13 | Pengguna login menggunakan password yang salah. | Login gagal dan pesan kesalahan ditampilkan. | ![alt text](screenshots/uji2-n13-login-salah.png) |
 
 ## 4.3 Skenario 3: Kesesuaian Data Dashboard
 
