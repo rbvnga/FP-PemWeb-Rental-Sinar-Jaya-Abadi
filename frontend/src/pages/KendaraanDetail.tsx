@@ -4,6 +4,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import DataTable from '../components/DataTable'
 import type { Column } from '../components/DataTable'
 import EmptyState from '../components/EmptyState'
+import KendaraanFormModal from '../components/KendaraanFormModal'
 import ErrorAlert from '../components/ErrorAlert'
 import GambarKendaraan from '../components/GambarKendaraan'
 import Loading from '../components/Loading'
@@ -32,6 +33,7 @@ export default function KendaraanDetail() {
   const [error, setError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
 
+  const [ubahOpen, setUbahOpen] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
@@ -180,12 +182,13 @@ export default function KendaraanDetail() {
 
         {isAdmin && (
           <div className="flex gap-2">
-            <Link
-              to="/kendaraan"
+            <button
+              type="button"
+              onClick={() => setUbahOpen(true)}
               className="border-2 border-ink bg-mustard px-4 py-1 font-display text-xl tracking-wide hover:bg-flame"
             >
               Ubah
-            </Link>
+            </button>
 
             <button
               type="button"
@@ -202,11 +205,37 @@ export default function KendaraanDetail() {
         )}
       </div>
 
-      <div className="max-w-xl">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <GambarKendaraan
           kendaraan={data}
           className="border-2 border-ink"
         />
+
+        <section className="flex flex-col border-2 border-ink bg-paper shadow-[6px_6px_0_0_var(--color-mustard)]">
+          <h2 className="bg-ink px-4 py-2 font-display text-3xl tracking-wide text-cream">
+            Spesifikasi
+          </h2>
+
+          {spesifikasi.length === 0 ? (
+            <p className="flex-1 p-4 text-steel">Spesifikasi belum diisi.</p>
+          ) : (
+            <dl className="flex flex-1 flex-col">
+              {spesifikasi.map((item) => (
+                <div
+                  key={item.label}
+                  className="flex flex-1 items-center justify-between gap-4 border-t-2 border-ink/15 px-4 py-2 first:border-t-0"
+                >
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-steel">
+                    {item.label}
+                  </dt>
+                  <dd className="font-display text-2xl tracking-wide">
+                    {item.nilai}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </section>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -257,39 +286,15 @@ export default function KendaraanDetail() {
         </div>
       </div>
 
-      <section className="space-y-3">
-        <h2 className="font-display text-3xl tracking-wide">
-          Spesifikasi kendaraan
-        </h2>
-
-        {spesifikasi.length === 0 ? (
-          <EmptyState
-            title="Spesifikasi belum diisi"
-            message="Belum ada informasi spesifikasi untuk kendaraan ini."
-          />
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {spesifikasi.map((item) => (
-              <div
-                key={item.label}
-                className="border-2 border-ink bg-paper p-4"
-              >
-                <p className="text-xs font-semibold uppercase text-steel">
-                  {item.label}
-                </p>
-                <p className="font-display text-2xl tracking-wide">
-                  {item.nilai}
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
       {isAdmin && (
         <section>
           <h2 className="mb-2 font-display text-3xl tracking-wide">
             Riwayat penyewaan
+            {data.detail && data.detail.length > 0 && (
+              <span className="ml-2 text-xl text-steel">
+                ({data.detail.length})
+              </span>
+            )}
           </h2>
 
           {data.detail === undefined ? (
@@ -303,13 +308,31 @@ export default function KendaraanDetail() {
               message="Kendaraan ini belum pernah masuk ke pengajuan sewa."
             />
           ) : (
-            <DataTable
-              columns={riwayatColumns}
-              rows={data.detail}
-              rowKey={(r) => r.id}
-            />
+            <>
+              <DataTable
+                columns={riwayatColumns}
+                rows={data.detail}
+                rowKey={(r) => r.id}
+              />
+              {data.detail.length >= 50 && (
+                <p className="mt-2 text-xs text-steel">
+                  Menampilkan 50 penyewaan terakhir.
+                </p>
+              )}
+            </>
           )}
         </section>
+      )}
+
+      {ubahOpen && (
+        <KendaraanFormModal
+          id={id}
+          onClose={() => setUbahOpen(false)}
+          onSaved={() => {
+            setUbahOpen(false)
+            setReloadKey((k) => k + 1)
+          }}
+        />
       )}
 
       <ConfirmDialog

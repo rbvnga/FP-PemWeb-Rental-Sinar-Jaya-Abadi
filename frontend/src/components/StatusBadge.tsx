@@ -18,10 +18,23 @@ const LABEL: Record<StatusSewa, string> = {
   DIBATALKAN: 'Dibatalkan',
 }
 
-export default function StatusBadge({ status }: { status: StatusSewa }) {
+const UKURAN = {
+  sm: 'px-2 py-0.5 text-xs',
+  lg: 'px-3 py-1 text-base',
+}
+
+interface StatusBadgeProps {
+  status: StatusSewa
+  // sm = badge tabel (bawaan), lg = badge besar untuk diagram
+  size?: keyof typeof UKURAN
+  // Hanya untuk tata letak (mis. lebar); jangan dipakai menimpa warna atau ukuran huruf
+  className?: string
+}
+
+export default function StatusBadge({ status, size = 'sm', className = '' }: StatusBadgeProps) {
   return (
     <span
-      className={`inline-block border-2 border-ink px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${STYLE[status]}`}
+      className={`inline-block border-2 border-ink font-semibold uppercase tracking-wide ${UKURAN[size]} ${STYLE[status]} ${className}`}
     >
       {LABEL[status]}
     </span>

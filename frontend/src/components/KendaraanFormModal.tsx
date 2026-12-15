@@ -735,7 +735,9 @@ export default function KendaraanFormModal({
               />
             </section>
 
-            <section className="space-y-3 border-t-2 border-dashed border-steel/40 pt-4">
+          </div>
+        </div>
+        <section className="mt-6 space-y-3 border-t-2 border-dashed border-steel/40 pt-4">
               <div>
                 <h3 className="font-display text-2xl tracking-wide">
                   Gambar kendaraan
@@ -745,7 +747,8 @@ export default function KendaraanFormModal({
                   Format JPEG, PNG, atau WEBP, maksimal 2 MB.
                 </p>
               </div>
-
+          <div className="grid items-start gap-6 md:grid-cols-2">
+            <div>
               {previewUrl ? (
                 <GambarKendaraan
                   kendaraan={{
@@ -770,7 +773,8 @@ export default function KendaraanFormModal({
                   className="border-2 border-ink"
                 />
               )}
-
+            </div>
+            <div className="space-y-3">
               <label className="block text-sm">
                 <span className="mb-1 block font-semibold uppercase tracking-wide">
                   {fileGambar
@@ -840,9 +844,9 @@ export default function KendaraanFormModal({
                   )}
                 </div>
               )}
-            </section>
+            </div>
           </div>
-        </div>
+        </section>
       </FormModal>
 
       <ConfirmDialog
