@@ -31,6 +31,15 @@ const LABEL: Record<RentalActionKey, string> = {
 
 const DANGER: RentalActionKey[] = ['tolak', 'batal', 'hapus']
 
+const BUTTON_STYLE: Record<RentalActionKey, string> = {
+  setujui: 'bg-mustard text-ink hover:bg-flame',
+  tolak: 'bg-racing text-cream hover:bg-flame hover:text-ink',
+  'serah-terima': 'bg-steel text-cream hover:bg-mustard hover:text-ink',
+  kembalikan: 'bg-mustard text-ink hover:bg-flame',
+  batal: 'bg-racing text-cream hover:bg-flame hover:text-ink',
+  hapus: 'bg-racing text-cream hover:bg-flame hover:text-ink',
+}
+
 function availableActions(
   status: RentalStatus,
   isAdmin: boolean,
@@ -135,8 +144,11 @@ export default function RentalActions({
   }
 
   return (
-    <section className="border-2 border-ink p-5">
-      <h2 className="mb-4 font-display text-xl uppercase">Aksi Penyewaan</h2>
+    <section className="border-2 border-ink bg-paper p-5 shadow-[6px_6px_0_0_var(--color-racing)]">
+      <h2 className="mb-4 flex items-center gap-3 font-display text-2xl tracking-wide">
+        <span className="inline-block h-3 w-3 border-2 border-ink bg-racing" />
+        Aksi Penyewaan
+      </h2>
 
       {actions.length > 0 ? (
         <div className="flex flex-wrap gap-3">
@@ -146,11 +158,7 @@ export default function RentalActions({
               type="button"
               disabled={loading}
               onClick={() => openDialog(action)}
-              className={`px-4 py-2 disabled:opacity-50 ${
-                DANGER.includes(action)
-                  ? 'bg-racing text-cream'
-                  : 'bg-ink text-cream'
-              }`}
+              className={`border-2 border-ink px-4 py-1 font-display text-xl tracking-wide transition hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 ${BUTTON_STYLE[action]}`}
             >
               {LABEL[action]}
             </button>

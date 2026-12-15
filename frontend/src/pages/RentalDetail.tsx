@@ -1,25 +1,36 @@
-
 import { useCallback, useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { api, ApiError } from '../lib/api'
+import { formatRupiah } from '../lib/format'
 import { useAuth } from '../context/AuthContext'
+import ErrorAlert from '../components/ErrorAlert'
+import Loading from '../components/Loading'
+import StatCard from '../components/StatCard'
+import StatusBadge from '../components/StatusBadge'
 import RentalActions from '../components/rental/RentalActions'
 import type { RentalActionKey } from '../components/rental/RentalActions'
 
-import type {
-  DataResponse,
-  Rental,
-  RentalStatus,
-} from '../types'
+import type { DataResponse, Rental, RentalStatus } from '../types'
 
-const STATUS_LABEL: Record<RentalStatus, string> = {
-  DIAJUKAN: 'Menunggu Persetujuan',
-  DISETUJUI: 'Disetujui',
-  BERJALAN: 'Sedang Berjalan',
-  DIKEMBALIKAN: 'Selesai',
-  DITOLAK: 'Ditolak',
-  DIBATALKAN: 'Dibatalkan',
+const BACK_BUTTON =
+  'inline-flex items-center gap-2 border-2 border-ink bg-paper px-4 py-1 font-display text-xl tracking-wide shadow-[3px_3px_0_0_var(--color-ink)] transition hover:-translate-y-0.5 hover:bg-mustard hover:shadow-[3px_3px_0_0_var(--color-racing)] active:translate-y-0 active:shadow-none'
+
+const SECTION_TONE = {
+  ink: { shadow: 'shadow-[6px_6px_0_0_var(--color-ink)]', marker: 'bg-ink' },
+  steel: { shadow: 'shadow-[6px_6px_0_0_var(--color-steel)]', marker: 'bg-steel' },
+  mustard: { shadow: 'shadow-[6px_6px_0_0_var(--color-mustard)]', marker: 'bg-mustard' },
+  racing: { shadow: 'shadow-[6px_6px_0_0_var(--color-racing)]', marker: 'bg-racing' },
+}
+
+const DOT_COLOR: Record<RentalStatus, string> = {
+  DIAJUKAN: 'bg-mustard',
+  DISETUJUI: 'bg-steel',
+  BERJALAN: 'bg-flame',
+  DIKEMBALIKAN: 'bg-emerald-600',
+  DITOLAK: 'bg-racing',
+  DIBATALKAN: 'bg-slate-400',
 }
 
 function formatDate(value: string | null) {
@@ -33,12 +44,37 @@ function formatDate(value: string | null) {
   })
 }
 
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(value)
+function countDays(start: string, end: string) {
+  return Math.round((new Date(end).getTime() - new Date(start).getTime()) / 86_400_000)
+}
+
+function Section({
+  title,
+  tone,
+  children,
+}: {
+  title: string
+  tone: keyof typeof SECTION_TONE
+  children: ReactNode
+}) {
+  return (
+    <section className={`border-2 border-ink bg-paper p-5 ${SECTION_TONE[tone].shadow}`}>
+      <h2 className="mb-4 flex items-center gap-3 font-display text-2xl tracking-wide">
+        <span className={`inline-block h-3 w-3 border-2 border-ink ${SECTION_TONE[tone].marker}`} />
+        {title}
+      </h2>
+      {children}
+    </section>
+  )
+}
+
+function Field({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <p className="text-xs font-semibold uppercase tracking-wide text-steel">{label}</p>
+      <p className="font-semibold">{value}</p>
+    </div>
+  )
 }
 
 export default function RentalDetail() {
@@ -63,10 +99,7 @@ export default function RentalDetail() {
     } catch (err) {
       setNotice({
         type: 'error',
-        text:
-          err instanceof ApiError
-            ? err.message
-            : 'Gagal memuat ulang detail penyewaan.',
+        text: err instanceof ApiError ? err.message : 'Gagal memuat ulang detail penyewaan.',
       })
     }
   }, [id])
@@ -83,11 +116,7 @@ export default function RentalDetail() {
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(
-            err instanceof ApiError
-              ? err.message
-              : 'Gagal mengambil detail penyewaan.',
-          )
+          setError(err instanceof ApiError ? err.message : 'Gagal mengambil detail penyewaan.')
         }
       })
       .finally(() => {
@@ -113,10 +142,7 @@ export default function RentalDetail() {
         return null
       }
 
-      const response = await api.patch<DataResponse<Rental>>(
-        `/penyewaan/${id}/${action}`,
-        body,
-      )
+      const response = await api.patch<DataResponse<Rental>>(`/penyewaan/${id}/${action}`, body)
 
       await refetchRental()
 
@@ -124,7 +150,7 @@ export default function RentalDetail() {
         type: 'success',
         text:
           action === 'kembalikan'
-            ? `Kendaraan dikembalikan. Denda: ${formatCurrency(response.data.denda)}.`
+            ? `Kendaraan dikembalikan. Denda: ${formatRupiah(response.data.denda)}.`
             : 'Aksi berhasil dilakukan.',
       })
 
@@ -138,237 +164,170 @@ export default function RentalDetail() {
     }
   }
 
-  if (loading) {
-    return <p className="p-4">Memuat detail penyewaan...</p>
-  }
+  if (loading) return <Loading text="Memuat detail penyewaan..." />
 
   if (error || !rental) {
     return (
       <div className="space-y-4">
-        <p className="text-racing">
-          {error || 'Data penyewaan tidak ditemukan.'}
-        </p>
-
-        <Link to="/penyewaan" className="underline">
-          Kembali ke daftar penyewaan
+        <ErrorAlert message={error || 'Data penyewaan tidak ditemukan.'} />
+        <Link to="/penyewaan" className={BACK_BUTTON}>
+          ‹ Kembali ke penyewaan
         </Link>
       </div>
     )
   }
 
+  const hari = countDays(rental.tanggalMulai, rental.tanggalSelesai)
+
   return (
     <div className="space-y-6">
-      <div>
-        <Link to="/penyewaan" className="text-sm underline">
-          ← Kembali ke penyewaan
+      <div className="space-y-4">
+        <Link to="/penyewaan" className={BACK_BUTTON}>
+          ‹ Kembali ke penyewaan
         </Link>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="font-display text-3xl uppercase">
-              Detail Penyewaan
-            </h1>
-            <p className="text-steel">{rental.kode}</p>
+            <h1 className="font-display text-5xl tracking-wide">Detail Penyewaan</h1>
+            <p className="mt-1 flex flex-wrap items-center gap-3">
+              <span className="font-display text-2xl tracking-wide text-racing">{rental.kode}</span>
+              <StatusBadge status={rental.status} />
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="border-2 border-ink px-4 py-2 font-semibold">
-              {STATUS_LABEL[rental.status]}
-            </span>
-
-            {rental.status === 'DIAJUKAN' && (
-              <Link
-                to={`/penyewaan/${rental.id}/edit`}
-                className="border-2 border-ink bg-mustard px-4 py-2 font-semibold hover:bg-flame"
-              >
-                Ubah
-              </Link>
-            )}
-          </div>
+          {rental.status === 'DIAJUKAN' && (
+            <Link
+              to={`/penyewaan/${rental.id}/edit`}
+              className="border-2 border-ink bg-mustard px-4 py-1 font-display text-xl tracking-wide hover:bg-flame"
+            >
+              Ubah
+            </Link>
+          )}
         </div>
       </div>
 
-      {notice && (
-        <p
-          className={`border-2 p-3 ${
-            notice.type === 'success' ? 'border-ink' : 'border-racing text-racing'
-          }`}
-          role={notice.type === 'success' ? 'status' : 'alert'}
-        >
-          {notice.text}
-        </p>
-      )}
+      {notice &&
+        (notice.type === 'success' ? (
+          <p
+            role="status"
+            className="border-2 border-emerald-700 bg-emerald-100 px-3 py-2 text-sm font-semibold text-emerald-800"
+          >
+            {notice.text}
+          </p>
+        ) : (
+          <ErrorAlert message={notice.text} />
+        ))}
 
-      <section className="border-2 border-ink p-5">
-        <h2 className="mb-4 font-display text-xl uppercase">
-          Informasi Penyewaan
-        </h2>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Total biaya sewa" value={formatRupiah(rental.totalBiaya)} tone="ink" />
+        <StatCard
+          label="Denda"
+          value={formatRupiah(rental.denda)}
+          tone="racing"
+          hint={rental.denda > 0 ? 'Terlambat mengembalikan' : 'Tidak ada denda'}
+        />
+        <StatCard
+          label="Total keseluruhan"
+          value={formatRupiah(rental.totalBiaya + rental.denda)}
+          tone="mustard"
+        />
+        <StatCard label="Durasi sewa" value={`${hari} hari`} tone="steel" />
+      </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <p className="text-sm text-steel">Nama Pelanggan</p>
-            <p className="font-semibold">
-              {rental.pelanggan?.nama ?? '-'}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-sm text-steel">Nomor HP</p>
-            <p className="font-semibold">
-              {rental.pelanggan?.noHp ?? '-'}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-sm text-steel">Tanggal Mulai</p>
-            <p className="font-semibold">
-              {formatDate(rental.tanggalMulai)}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-sm text-steel">Tanggal Selesai</p>
-            <p className="font-semibold">
-              {formatDate(rental.tanggalSelesai)}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-sm text-steel">Tanggal Kembali</p>
-            <p className="font-semibold">
-              {formatDate(rental.tanggalKembali)}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-sm text-steel">Tanggal Pengajuan</p>
-            <p className="font-semibold">
-              {formatDate(rental.createdAt)}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="border-2 border-ink p-5">
-        <h2 className="mb-4 font-display text-xl uppercase">
-          Kendaraan yang Disewa
-        </h2>
-
-        <div className="space-y-4">
-          {rental.detail?.map((item) => (
-            <div
-              key={item.id}
-              className="flex flex-wrap justify-between gap-3 border-b pb-3"
-            >
-              <div>
-                <p className="font-semibold">
-                  {item.kendaraan?.nama ?? 'Kendaraan'}
-                </p>
-
-                <p className="text-sm text-steel">
-                  {item.kendaraan?.merek ?? '-'} ·{' '}
-                  {item.kendaraan?.kategori?.nama ?? '-'}
-                </p>
-
-                <p className="text-sm">
-                  {item.jumlah} unit ×{' '}
-                  {formatCurrency(item.hargaPerHari)} / hari
-                </p>
-              </div>
-
-              <p className="font-semibold">
-                {formatCurrency(item.jumlah * item.hargaPerHari)}
-                <span className="text-xs text-steel"> / hari</span>
-              </p>
+      <div className="grid items-start gap-6 lg:grid-cols-5">
+        <div className="space-y-6 lg:col-span-3">
+          <Section title="Informasi Penyewaan" tone="steel">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Nama pelanggan" value={rental.pelanggan?.nama ?? '-'} />
+              <Field label="Nomor HP" value={rental.pelanggan?.noHp ?? '-'} />
+              <Field label="Tanggal mulai" value={formatDate(rental.tanggalMulai)} />
+              <Field label="Tanggal selesai" value={formatDate(rental.tanggalSelesai)} />
+              <Field label="Tanggal kembali" value={formatDate(rental.tanggalKembali)} />
+              <Field label="Tanggal pengajuan" value={formatDate(rental.createdAt)} />
             </div>
-          ))}
+          </Section>
 
-          {!rental.detail?.length && (
-            <p className="text-sm text-steel">
-              Tidak ada detail kendaraan.
-            </p>
+          <Section title="Kendaraan yang Disewa" tone="mustard">
+            <div className="space-y-3">
+              {rental.detail?.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex flex-wrap items-center justify-between gap-3 border-2 border-ink bg-cream p-3"
+                >
+                  <div>
+                    <p className="text-lg font-semibold">{item.kendaraan?.nama ?? 'Kendaraan'}</p>
+                    <p className="text-sm text-steel">
+                      {item.kendaraan?.merek ?? '-'} · {item.kendaraan?.kategori?.nama ?? '-'}
+                    </p>
+                    <p className="mt-1 text-sm">
+                      {item.jumlah} unit × {formatRupiah(item.hargaPerHari)} / hari
+                    </p>
+                  </div>
+
+                  <p className="text-right">
+                    <span className="block font-display text-3xl tracking-wide text-racing">
+                      {formatRupiah(item.jumlah * item.hargaPerHari)}
+                    </span>
+                    <span className="text-xs font-semibold uppercase text-steel">per hari</span>
+                  </p>
+                </div>
+              ))}
+
+              {!rental.detail?.length && (
+                <p className="text-sm text-steel">Tidak ada detail kendaraan.</p>
+              )}
+            </div>
+          </Section>
+
+          {rental.status === 'DITOLAK' && rental.alasanTolak && (
+            <section className="border-2 border-racing bg-racing/10 p-5 shadow-[6px_6px_0_0_var(--color-racing)]">
+              <h2 className="font-display text-2xl tracking-wide text-racing">Alasan Penolakan</h2>
+              <p className="mt-2">{rental.alasanTolak}</p>
+            </section>
           )}
         </div>
-      </section>
 
-      <section className="border-2 border-ink p-5">
-        <h2 className="mb-4 font-display text-xl uppercase">
-          Ringkasan Biaya
-        </h2>
+        <div className="space-y-6 lg:col-span-2">
+          <RentalActions
+            status={rental.status}
+            isAdmin={isAdmin}
+            loading={actionLoading}
+            onAction={handleAction}
+          />
 
-        <div className="flex justify-between">
-          <span>Total Biaya Sewa</span>
-          <strong>{formatCurrency(rental.totalBiaya)}</strong>
+          <Section title="Riwayat Status" tone="ink">
+            {rental.logStatus?.length ? (
+              <ol className="space-y-5">
+                {rental.logStatus.map((log) => (
+                  <li key={log.id} className="relative pl-7">
+                    <span
+                      className={`absolute left-0 top-1 h-4 w-4 rounded-full border-2 border-ink ${DOT_COLOR[log.keStatus]}`}
+                    />
+                    <div className="flex flex-wrap items-center gap-2">
+                      {log.dariStatus ? (
+                        <StatusBadge status={log.dariStatus} />
+                      ) : (
+                        <span className="text-xs font-semibold uppercase text-steel">Dibuat</span>
+                      )}
+                      <span aria-hidden="true">→</span>
+                      <StatusBadge status={log.keStatus} />
+                    </div>
+
+                    {log.keterangan && <p className="mt-1">{log.keterangan}</p>}
+
+                    <p className="mt-1 text-xs text-steel">
+                      {new Date(log.createdAt).toLocaleString('id-ID')}
+                      {log.user && ` · ${log.user.email} (${log.user.role})`}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="text-sm text-steel">Belum ada riwayat status.</p>
+            )}
+          </Section>
         </div>
-
-        <div className="mt-2 flex justify-between">
-          <span>Denda</span>
-          <strong>{formatCurrency(rental.denda)}</strong>
-        </div>
-
-        <div className="mt-3 flex justify-between border-t-2 border-ink pt-3 text-lg">
-          <strong>Total Keseluruhan</strong>
-          <strong>
-            {formatCurrency(rental.totalBiaya + rental.denda)}
-          </strong>
-        </div>
-      </section>
-
-      {rental.status === 'DITOLAK' && rental.alasanTolak && (
-        <section className="border-2 border-racing p-5">
-          <h2 className="font-display text-xl uppercase">
-            Alasan Penolakan
-          </h2>
-          <p className="mt-2">{rental.alasanTolak}</p>
-        </section>
-      )}
-
-      <section className="border-2 border-ink p-5">
-        <h2 className="mb-4 font-display text-xl uppercase">
-          Riwayat Status
-        </h2>
-
-        {rental.logStatus?.length ? (
-          <div className="space-y-4">
-            {rental.logStatus.map((log) => (
-              <div
-                key={log.id}
-                className="border-l-4 border-mustard pl-4"
-              >
-                <p className="font-semibold">
-                  {log.dariStatus
-                    ? STATUS_LABEL[log.dariStatus]
-                    : 'Penyewaan dibuat'}{' '}
-                  → {STATUS_LABEL[log.keStatus]}
-                </p>
-
-                <p className="text-sm text-steel">
-                  {new Date(log.createdAt).toLocaleString('id-ID')}
-                </p>
-
-                {log.keterangan && <p>{log.keterangan}</p>}
-
-                {log.user && (
-                  <p className="text-sm text-steel">
-                    Oleh: {log.user.email} ({log.user.role})
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-steel">
-            Belum ada riwayat status.
-          </p>
-        )}
-      </section>
-
-      <RentalActions
-        status={rental.status}
-        isAdmin={isAdmin}
-        loading={actionLoading}
-        onAction={handleAction}
-      />
+      </div>
     </div>
   )
 }
