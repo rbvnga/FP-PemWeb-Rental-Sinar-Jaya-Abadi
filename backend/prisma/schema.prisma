@@ -81,6 +81,14 @@ model Kendaraan {
   stokTotal    Int     @map("stok_total")
   stokTersedia Int     @map("stok_tersedia")
   aktif        Boolean @default(true)
+  gambarUrl    String? @map("gambar_url")
+
+  // Spesifikasi opsional (informasi saja, tidak memengaruhi aturan bisnis)
+  transmisi        String?
+  kapasitasMesinCc Int?    @map("kapasitas_mesin_cc")
+  jumlahKursi      Int?    @map("jumlah_kursi")
+  bahanBakar       String? @map("bahan_bakar")
+  tahunProduksi    Int?    @map("tahun_produksi")
 
   kategori Kategori          @relation(fields: [kategoriId], references: [id])
   detail   DetailPenyewaan[]

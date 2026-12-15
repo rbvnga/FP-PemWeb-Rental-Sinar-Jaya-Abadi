@@ -1,4 +1,6 @@
 
+import type { SpesifikasiKendaraan } from './kendaraan'
+
 export type Role = 'ADMIN' | 'PELANGGAN'
 export type JenisKendaraan = 'MOTOR' | 'MOBIL'
 
@@ -47,7 +49,7 @@ export interface Kategori {
   }
 }
 
-export interface Kendaraan {
+export interface Kendaraan extends SpesifikasiKendaraan {
   id: number
   kategoriId: number
   nama: string
@@ -56,6 +58,7 @@ export interface Kendaraan {
   stokTotal: number
   stokTersedia: number
   aktif: boolean
+  gambarUrl?: string | null
   kategori?: Kategori
 }
 

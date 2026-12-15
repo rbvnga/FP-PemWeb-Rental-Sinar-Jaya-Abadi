@@ -12,11 +12,19 @@
 
 ```mermaid
 erDiagram
+    USERS ||--o| PELANGGAN : "memiliki profil"
+    KATEGORI ||--o{ KENDARAAN : "mengelompokkan"
+    PELANGGAN ||--o{ PENYEWAAN : "mengajukan"
+    PENYEWAAN ||--|{ DETAIL_PENYEWAAN : "terdiri dari"
+    KENDARAAN ||--o{ DETAIL_PENYEWAAN : "disewa dalam"
+    PENYEWAAN ||--o{ LOG_STATUS : "dicatat dalam"
+    USERS ||--o{ LOG_STATUS : "mencatat"
+
     USERS {
         int id PK
         varchar email UK
         varchar password_hash
-        role role
+        role role "ADMIN | PELANGGAN"
         boolean aktif
         timestamp created_at
     }
@@ -32,7 +40,7 @@ erDiagram
     KATEGORI {
         int id PK
         varchar nama UK
-        jenis_kendaraan jenis
+        jenis_kendaraan jenis "MOTOR | MOBIL"
     }
 
     KENDARAAN {
@@ -43,7 +51,13 @@ erDiagram
         int harga_per_hari
         int stok_total
         int stok_tersedia
-        boolean aktif
+        boolean aktif "default true"
+        varchar gambar_url "NULLABLE"
+        varchar transmisi "NULLABLE"
+        int kapasitas_mesin_cc "NULLABLE"
+        int jumlah_kursi "NULLABLE"
+        varchar bahan_bakar "NULLABLE"
+        int tahun_produksi "NULLABLE"
     }
 
     PENYEWAAN {
@@ -53,9 +67,9 @@ erDiagram
         date tanggal_mulai
         date tanggal_selesai
         date tanggal_kembali "NULLABLE"
-        status_sewa status
+        status_sewa status "default DIAJUKAN"
         int total_biaya
-        int denda
+        int denda "default 0"
         varchar alasan_tolak "NULLABLE"
         timestamp created_at
     }
@@ -65,7 +79,7 @@ erDiagram
         int penyewaan_id FK
         int kendaraan_id FK
         int jumlah
-        int harga_per_hari
+        int harga_per_hari "snapshot harga"
     }
 
     LOG_STATUS {
@@ -77,16 +91,11 @@ erDiagram
         varchar keterangan "NULLABLE"
         timestamp created_at
     }
-
-    USERS ||--o| PELANGGAN : memiliki
-    KATEGORI ||--o{ KENDARAAN : memiliki
-    PELANGGAN ||--o{ PENYEWAAN : mengajukan
-    PENYEWAAN ||--|{ DETAIL_PENYEWAAN : memiliki
-    KENDARAAN ||--o{ DETAIL_PENYEWAAN : disewa
-    PENYEWAAN ||--o{ LOG_STATUS : memiliki
-    USERS ||--o{ LOG_STATUS : mencatat
 ```
 
 ### Constraint Tambahan
 
-- `DETAIL_PENYEWAAN`: kombinasi `penyewaan_id` dan `kendaraan_id` bersifat unik (`UNIQUE`), sehingga satu kendaraan tidak tercatat dua kali dalam satu penyewaan.
+- status_sewa: DIAJUKAN, DISETUJUI, BERJALAN, DIKEMBALIKAN, DITOLAK, DIBATALKAN.
+- `DETAIL_PENYEWAAN` punya UNIQUE (`penyewaan_id`, `kendaraan_id`).
+- `DETAIL_PENYEWAAN` dan `LOG_STATUS` ikut terhapus (CASCADE) jika PENYEWAAN dihapus.
+- `PELANGGAN.user_id` menjadi NULL jika USERS dihapus (SET NULL).
