@@ -22,3 +22,13 @@ export function formatWaktu(value: string): string {
     minute: '2-digit',
   })
 }
+
+// Tanggal pendek tanpa jam, mis. "15 Des"
+export function formatTanggalPendek(value: string): string {
+  return new Date(value).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+}
+
+// Jam saja, mis. "12.19"
+export function formatJam(value: string): string {
+  return new Date(value).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+}

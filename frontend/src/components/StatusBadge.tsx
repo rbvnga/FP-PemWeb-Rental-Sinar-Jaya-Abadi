@@ -2,11 +2,11 @@ import type { StatusSewa } from '../types'
 
 const STYLE: Record<StatusSewa, string> = {
   DIAJUKAN: 'bg-mustard text-ink',
-  DISETUJUI: 'bg-steel text-cream',
+  DISETUJUI: 'bg-emerald-600 text-white',
   BERJALAN: 'bg-flame text-ink',
-  DIKEMBALIKAN: 'bg-emerald-600 text-white',
+  DIKEMBALIKAN: 'bg-retroblue text-white',
   DITOLAK: 'bg-racing text-cream',
-  DIBATALKAN: 'bg-slate-400 text-ink',
+  DIBATALKAN: 'bg-fog text-ink',
 }
 
 const LABEL: Record<StatusSewa, string> = {

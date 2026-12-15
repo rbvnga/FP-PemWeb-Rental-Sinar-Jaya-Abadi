@@ -8,6 +8,8 @@
   --color-racing: #d6402a;
   --color-flame: #f07a2b;
   --color-mustard: #f2b630;
+  --color-retroblue: #2a6fa8;
+  --color-fog: #d3d8dc;
 
   --animate-gauge: gauge 3.2s ease-in-out infinite alternate;
   --animate-checker: checker 1.2s linear infinite;

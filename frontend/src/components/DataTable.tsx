@@ -34,7 +34,7 @@ export default function DataTable<T>({ columns, rows, rowKey, onRowClick }: Data
             <tr
               key={rowKey(row)}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
-              className={`border-t-2 border-ink/20 ${onRowClick ? 'cursor-pointer hover:bg-mustard/20' : ''}`}
+              className={`border-t-2 border-ink/20 transition-colors hover:bg-mustard/20 ${onRowClick ? 'cursor-pointer' : ''}`}
             >
               {columns.map((col) => (
                 <td key={col.header} className={`px-3 py-2 align-middle ${col.className ?? ''}`}>

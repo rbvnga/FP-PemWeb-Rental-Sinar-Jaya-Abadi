@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import ConfirmDialog from '../components/ConfirmDialog'
 import DataTable from '../components/DataTable'
 import type { Column } from '../components/DataTable'
@@ -13,7 +13,10 @@ import { api, ApiError } from '../lib/api'
 import { formatRupiah, formatTanggal } from '../lib/format'
 import { daftarSpesifikasi } from '../lib/spesifikasi'
 import type { DataResponse } from '../types'
-import type { KendaraanDetail as KendaraanDetailData, RiwayatSewaKendaraan } from '../types/kendaraan'
+import type {
+  KendaraanDetail as KendaraanDetailData,
+  RiwayatSewaKendaraan,
+} from '../types/kendaraan'
 
 const BACK_BUTTON =
   'inline-flex items-center gap-2 border-2 border-ink bg-paper px-4 py-1 font-display text-xl tracking-wide shadow-[3px_3px_0_0_var(--color-ink)] transition hover:-translate-y-0.5 hover:bg-mustard hover:shadow-[3px_3px_0_0_var(--color-racing)] active:translate-y-0 active:shadow-none'
@@ -23,8 +26,6 @@ export default function KendaraanDetail() {
   const { user } = useAuth()
   const isAdmin = user?.role === 'ADMIN'
   const navigate = useNavigate()
-  const location = useLocation()
-  const flash = (location.state as { flash?: string } | null)?.flash
 
   const [data, setData] = useState<KendaraanDetailData | null>(null)
   const [loading, setLoading] = useState(true)
@@ -42,17 +43,32 @@ export default function KendaraanDetail() {
     async function load() {
       setLoading(true)
       setError('')
+
       try {
-        const res = await api.get<DataResponse<KendaraanDetailData>>(`/kendaraan/${id}`)
-        if (!cancelled) setData(res.data)
+        const res = await api.get<DataResponse<KendaraanDetailData>>(
+          `/kendaraan/${id}`
+        )
+
+        if (!cancelled) {
+          setData(res.data)
+        }
       } catch (err) {
-        if (!cancelled) setError(err instanceof ApiError ? err.message : 'Gagal memuat detail kendaraan.')
+        if (!cancelled) {
+          setError(
+            err instanceof ApiError
+              ? err.message
+              : 'Gagal memuat detail kendaraan.'
+          )
+        }
       } finally {
-        if (!cancelled) setLoading(false)
+        if (!cancelled) {
+          setLoading(false)
+        }
       }
     }
 
     void load()
+
     return () => {
       cancelled = true
     }
@@ -61,6 +77,7 @@ export default function KendaraanDetail() {
   async function handleDelete() {
     setDeleting(true)
     setDeleteError('')
+
     try {
       await api.delete(`/kendaraan/${id}`)
       navigate('/kendaraan', { replace: true })
@@ -81,7 +98,11 @@ export default function KendaraanDetail() {
   if (error) {
     return (
       <div className="space-y-4">
-        <ErrorAlert message={error} onRetry={() => setReloadKey((k) => k + 1)} />
+        <ErrorAlert
+          message={error}
+          onRetry={() => setReloadKey((k) => k + 1)}
+        />
+
         <Link to="/kendaraan" className={BACK_BUTTON}>
           ‹ Kembali ke kendaraan
         </Link>
@@ -92,133 +113,201 @@ export default function KendaraanDetail() {
   if (!data) return null
 
   const terpakai = data.stokTotal - data.stokTersedia
-  const persenTersedia = data.stokTotal > 0 ? Math.round((data.stokTersedia / data.stokTotal) * 100) : 0
+
+  const persenTersedia =
+    data.stokTotal > 0
+      ? Math.round((data.stokTersedia / data.stokTotal) * 100)
+      : 0
+
   const spesifikasi = daftarSpesifikasi(data)
 
   const riwayatColumns: Column<RiwayatSewaKendaraan>[] = [
     {
       header: 'Kode',
       render: (r) => (
-        <Link to={`/penyewaan/${r.penyewaan.id}`} className="font-semibold text-racing hover:underline">
+        <Link
+          to={`/penyewaan/${r.penyewaan.id}`}
+          className="font-semibold text-racing hover:underline"
+        >
           {r.penyewaan.kode}
         </Link>
       ),
     },
-    { header: 'Pelanggan', render: (r) => r.penyewaan.pelanggan?.nama ?? '-' },
+    {
+      header: 'Pelanggan',
+      render: (r) => r.penyewaan.pelanggan?.nama ?? '-',
+    },
     {
       header: 'Tanggal',
-      render: (r) => `${formatTanggal(r.penyewaan.tanggalMulai)} – ${formatTanggal(r.penyewaan.tanggalSelesai)}`,
+      render: (r) =>
+        `${formatTanggal(r.penyewaan.tanggalMulai)} – ${formatTanggal(
+          r.penyewaan.tanggalSelesai
+        )}`,
     },
-    { header: 'Jumlah', render: (r) => `${r.jumlah} unit` },
-    { header: 'Harga/hari', render: (r) => formatRupiah(r.hargaPerHari) },
-    { header: 'Status', render: (r) => <StatusBadge status={r.penyewaan.status} /> },
+    {
+      header: 'Jumlah',
+      render: (r) => `${r.jumlah} unit`,
+    },
+    {
+      header: 'Harga/hari',
+      render: (r) => formatRupiah(r.hargaPerHari),
+    },
+    {
+      header: 'Status',
+      render: (r) => <StatusBadge status={r.penyewaan.status} />,
+    },
   ]
 
   return (
     <div className="space-y-6">
-      {flash && (
-        <p role="status" className="border-2 border-emerald-700 bg-emerald-100 px-3 py-2 text-sm font-semibold text-emerald-800">
-          {flash}
-        </p>
-      )}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-3">
+          <Link to="/kendaraan" className={BACK_BUTTON}>
+            ‹ Kembali ke kendaraan
+          </Link>
 
-      <div className="space-y-4">
-        <Link to="/kendaraan" className={BACK_BUTTON}>
-          ‹ Kembali ke kendaraan
-        </Link>
-
-        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="font-display text-5xl tracking-wide">{data.nama}</h1>
+            <h1 className="font-display text-5xl tracking-wide">
+              {data.nama}
+            </h1>
+
             <p className="text-steel">
-              {data.merek} · {data.kategori?.nama ?? '-'} ({data.kategori?.jenis ?? '-'})
+              {data.merek} · {data.kategori?.nama ?? '-'} (
+              {data.kategori?.jenis ?? '-'})
             </p>
           </div>
-          {isAdmin && (
-            <div className="flex gap-2">
-              <Link
-                to={`/kendaraan/${data.id}/edit`}
-                className="border-2 border-ink bg-mustard px-4 py-1 font-display text-xl tracking-wide hover:bg-flame"
-              >
-                Ubah
-              </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  setConfirmOpen(true)
-                  setDeleteError('')
-                  setDeleteConflict(false)
-                }}
-                className="border-2 border-ink bg-racing px-4 py-1 font-display text-xl tracking-wide text-cream hover:bg-flame"
-              >
-                Hapus
-              </button>
-            </div>
-          )}
         </div>
+
+        {isAdmin && (
+          <div className="flex gap-2">
+            <Link
+              to="/kendaraan"
+              className="border-2 border-ink bg-mustard px-4 py-1 font-display text-xl tracking-wide hover:bg-flame"
+            >
+              Ubah
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmOpen(true)
+                setDeleteError('')
+                setDeleteConflict(false)
+              }}
+              className="border-2 border-ink bg-racing px-4 py-1 font-display text-xl tracking-wide text-cream hover:bg-flame"
+            >
+              Hapus
+            </button>
+          </div>
+        )}
       </div>
 
-      <div className="grid items-stretch gap-6 md:grid-cols-2">
-        <GambarKendaraan kendaraan={data} eager className="self-start border-2 border-ink" />
-
-        <section className="flex flex-col">
-          <h2 className="mb-2 font-display text-3xl tracking-wide">Spesifikasi</h2>
-          {spesifikasi.length === 0 ? (
-            <p className="flex flex-1 items-center justify-center border-2 border-dashed border-steel/60 bg-paper px-3 py-2 text-sm text-steel">
-              Spesifikasi belum diisi
-            </p>
-          ) : (
-            <dl className="grid flex-1 auto-rows-fr border-2 border-ink bg-paper px-4 py-2">
-              {spesifikasi.map((item) => (
-                <div
-                  key={item.label}
-                  className="flex items-center justify-between gap-3 border-b border-dashed border-steel/30 last:border-b-0"
-                >
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-steel">{item.label}</dt>
-                  <dd className="text-lg font-semibold">{item.nilai}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </section>
+      <div className="max-w-xl">
+        <GambarKendaraan
+          kendaraan={data}
+          className="border-2 border-ink"
+        />
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
         <div className="border-2 border-ink bg-paper p-4">
-          <p className="text-xs font-semibold uppercase text-steel">Harga per hari</p>
-          <p className="font-display text-3xl tracking-wide">{formatRupiah(data.hargaPerHari)}</p>
+          <p className="text-xs font-semibold uppercase text-steel">
+            Harga per hari
+          </p>
+          <p className="font-display text-3xl tracking-wide">
+            {formatRupiah(data.hargaPerHari)}
+          </p>
         </div>
+
         <div className="border-2 border-ink bg-paper p-4">
-          <p className="text-xs font-semibold uppercase text-steel">Status</p>
-          <p className={`font-display text-3xl tracking-wide ${data.aktif ? 'text-emerald-700' : 'text-racing'}`}>
+          <p className="text-xs font-semibold uppercase text-steel">
+            Status
+          </p>
+          <p
+            className={`font-display text-3xl tracking-wide ${data.aktif ? 'text-emerald-700' : 'text-racing'
+              }`}
+          >
             {data.aktif ? 'Aktif' : 'Nonaktif'}
           </p>
-          {!data.aktif && <p className="text-xs text-steel">Tidak bisa dipilih di pengajuan baru.</p>}
+          {!data.aktif && (
+            <p className="text-xs text-steel">
+              Tidak bisa dipilih di pengajuan baru.
+            </p>
+          )}
         </div>
+
         <div className="border-2 border-ink bg-paper p-4">
-          <p className="text-xs font-semibold uppercase text-steel">Stok tersedia / total</p>
+          <p className="text-xs font-semibold uppercase text-steel">
+            Stok tersedia / total
+          </p>
           <p className="font-display text-3xl tracking-wide">
             {data.stokTersedia} / {data.stokTotal}
           </p>
+
           <div className="mt-2 h-3 border-2 border-ink bg-white">
-            <div className="h-full bg-emerald-600" style={{ width: `${persenTersedia}%` }} />
+            <div
+              className="h-full bg-emerald-600"
+              style={{ width: `${persenTersedia}%` }}
+            />
           </div>
-          <p className="mt-1 text-xs text-steel">{terpakai} unit sedang disewa</p>
+
+          <p className="mt-1 text-xs text-steel">
+            {terpakai} unit sedang disewa
+          </p>
         </div>
       </div>
 
+      <section className="space-y-3">
+        <h2 className="font-display text-3xl tracking-wide">
+          Spesifikasi kendaraan
+        </h2>
+
+        {spesifikasi.length === 0 ? (
+          <EmptyState
+            title="Spesifikasi belum diisi"
+            message="Belum ada informasi spesifikasi untuk kendaraan ini."
+          />
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {spesifikasi.map((item) => (
+              <div
+                key={item.label}
+                className="border-2 border-ink bg-paper p-4"
+              >
+                <p className="text-xs font-semibold uppercase text-steel">
+                  {item.label}
+                </p>
+                <p className="font-display text-2xl tracking-wide">
+                  {item.nilai}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       {isAdmin && (
         <section>
-          <h2 className="mb-2 font-display text-3xl tracking-wide">Riwayat penyewaan</h2>
+          <h2 className="mb-2 font-display text-3xl tracking-wide">
+            Riwayat penyewaan
+          </h2>
+
           {data.detail === undefined ? (
             <EmptyState
               title="Riwayat belum tersedia"
               message="Endpoint detail kendaraan belum menyertakan data riwayat penyewaan."
             />
           ) : data.detail.length === 0 ? (
-            <EmptyState title="Belum pernah disewa" message="Kendaraan ini belum pernah masuk ke pengajuan sewa." />
+            <EmptyState
+              title="Belum pernah disewa"
+              message="Kendaraan ini belum pernah masuk ke pengajuan sewa."
+            />
           ) : (
-            <DataTable columns={riwayatColumns} rows={data.detail} rowKey={(r) => r.id} />
+            <DataTable
+              columns={riwayatColumns}
+              rows={data.detail}
+              rowKey={(r) => r.id}
+            />
           )}
         </section>
       )}
@@ -238,13 +327,11 @@ export default function KendaraanDetail() {
           deleteError && (
             <>
               <p>{deleteError}</p>
+
               {deleteConflict && (
                 <p className="mt-1 text-ink">
-                  Saran: nonaktifkan kendaraan ini lewat{' '}
-                  <Link to={`/kendaraan/${data.id}/edit`} className="font-semibold underline">
-                    halaman ubah
-                  </Link>
-                  .
+                  Kendaraan ini masih memiliki riwayat penyewaan. Kamu bisa
+                  menonaktifkannya melalui form ubah.
                 </p>
               )}
             </>

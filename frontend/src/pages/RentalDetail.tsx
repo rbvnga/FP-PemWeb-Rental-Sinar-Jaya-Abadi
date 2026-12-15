@@ -188,12 +188,13 @@ export default function RentalDetail() {
           </Link>
 
           {rental.status === 'DIAJUKAN' && (
-            <Link
-              to={`/penyewaan/${rental.id}/edit`}
+            <button
+              type="button"
+              onClick={() => navigate(`/penyewaan/${rental.id}/edit`)}
               className="border-2 border-ink bg-mustard px-4 py-1 font-display text-xl tracking-wide hover:bg-flame"
             >
               Ubah
-            </Link>
+            </button>
           )}
         </div>
 

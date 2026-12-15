@@ -1,4 +1,5 @@
 import { filterInputClass } from './FilterBar'
+import Select from './Select'
 import { formatRupiah } from '../lib/format'
 import type { ItemState, OpsiKendaraan } from '../types/penyewaan'
 
@@ -34,23 +35,24 @@ export default function ItemRow({ item, options, takenIds, errors, canRemove, on
     <div className="flex flex-wrap items-start gap-3 border-2 border-ink/30 bg-cream/60 p-3">
       <label className="flex min-w-56 flex-1 flex-col text-xs font-semibold uppercase">
         Kendaraan
-        <select
+        <Select
+          className="mt-1"
           value={item.kendaraanId}
-          onChange={(e) => onChange(item.key, { kendaraanId: e.target.value })}
-          aria-invalid={errors.kendaraanId ? true : undefined}
-          className={`${filterInputClass} mt-1 font-normal normal-case ${errors.kendaraanId ? errorClass : ''}`}
-        >
-          <option value="">Pilih kendaraan...</option>
-          {kelompok.map((k) => (
-            <optgroup key={k.judul} label={`${k.judul} (${k.daftar.length})`}>
-              {k.daftar.map((o) => (
-                <option key={o.id} value={o.id} disabled={o.stokTersedia <= 0}>
-                  {labelOpsi(o)}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
+          onChange={(v) => onChange(item.key, { kendaraanId: v })}
+          invalid={Boolean(errors.kendaraanId)}
+          placeholder="Pilih kendaraan..."
+          options={[
+            { value: '', label: 'Pilih kendaraan...' },
+            ...kelompok.flatMap((k) =>
+              k.daftar.map((o) => ({
+                value: String(o.id),
+                label: labelOpsi(o),
+                disabled: o.stokTersedia <= 0,
+                group: `${k.judul} (${k.daftar.length})`,
+              })),
+            ),
+          ]}
+        />
         {errors.kendaraanId && <span className="mt-1 text-sm font-normal normal-case text-racing">{errors.kendaraanId}</span>}
       </label>
 
