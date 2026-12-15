@@ -4,7 +4,6 @@ import ProtectedRoute from './components/ProtectedRoute'
 import Forbidden from './pages/Forbidden'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
-import Placeholder from './pages/Placeholder'
 import RentalDetail from './pages/RentalDetail'
 import Daftar from './pages/Daftar'
 import Dashboard from './pages/Dashboard'
@@ -28,7 +27,7 @@ export default function App() {
       {/* Harus login */}
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
-          <Route path="/penyewaan" element={<PenyewaanList />} /> 
+          <Route path="/penyewaan" element={<PenyewaanList />} />
           <Route path="/penyewaan/baru" element={<PenyewaanForm />} />
           <Route path="/penyewaan/:id" element={<RentalDetail />} />
           <Route path="/penyewaan/:id/edit" element={<PenyewaanForm />} />
