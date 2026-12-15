@@ -393,8 +393,8 @@ Pengujian dilakukan melalui antarmuka aplikasi untuk memastikan fitur berjalan s
 
 | No. | Langkah Pengujian | Hasil yang Diharapkan | Bukti |
 |---|---|---|---|
-| 1 | Catat stok awal Xenia dan NMAX melalui halaman kendaraan. | Stok awal kedua kendaraan dapat diketahui. | `uji1-01-stok-awal.png` |
-| 2 | Login sebagai pelanggan dan buat pengajuan dua Xenia dan satu NMAX selama tiga hari. | Pengajuan berhasil dibuat, status DIAJUKAN, total biaya sesuai perhitungan, dan stok belum berubah. | `uji1-02-pengajuan-dibuat.png` |
+| 1 | Catat stok awal Xenia dan NMAX melalui halaman kendaraan. | Stok awal kedua kendaraan dapat diketahui. | ![alt text](screenshots/uji1-01-stok-awal.png) |
+| 2 | Login sebagai pelanggan dan buat pengajuan dua Xenia dan satu NMAX selama tiga hari. | Pengajuan berhasil dibuat, status DIAJUKAN, total biaya sesuai perhitungan, dan stok belum berubah. | ![alt text](screenshots/uji1-02-pengajuan-dibuat.png) |
 | 3 | Login sebagai admin dan setujui pengajuan. | Status berubah menjadi DISETUJUI dan stok berkurang sesuai jumlah kendaraan. | `uji1-03-disetujui.png`, `uji1-04-stok-berkurang.png` |
 | 4 | Admin melakukan serah terima kendaraan. | Status berubah menjadi BERJALAN. | `uji1-05-berjalan.png` |
 | 5 | Admin memproses pengembalian tepat waktu. | Status berubah menjadi DIKEMBALIKAN, denda bernilai nol, dan stok kendaraan kembali seperti semula. | `uji1-06-dikembalikan.png`, `uji1-07-stok-kembali.png` |
