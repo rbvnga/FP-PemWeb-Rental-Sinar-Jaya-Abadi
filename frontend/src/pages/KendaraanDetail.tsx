@@ -5,6 +5,7 @@ import DataTable from '../components/DataTable'
 import type { Column } from '../components/DataTable'
 import EmptyState from '../components/EmptyState'
 import ErrorAlert from '../components/ErrorAlert'
+import KendaraanFormModal from '../components/KendaraanFormModal'
 import Loading from '../components/Loading'
 import StatusBadge from '../components/StatusBadge'
 import { useAuth } from '../context/AuthContext'
@@ -19,7 +20,8 @@ export default function KendaraanDetail() {
   const isAdmin = user?.role === 'ADMIN'
   const navigate = useNavigate()
   const location = useLocation()
-  const flash = (location.state as { flash?: string } | null)?.flash
+  const [flash, setFlash] = useState((location.state as { flash?: string } | null)?.flash ?? '')
+  const [editOpen, setEditOpen] = useState(false)
 
   const [data, setData] = useState<KendaraanDetailData | null>(null)
   const [loading, setLoading] = useState(true)
@@ -117,12 +119,13 @@ export default function KendaraanDetail() {
         </div>
         {isAdmin && (
           <div className="flex gap-2">
-            <Link
-              to={`/kendaraan/${data.id}/edit`}
+            <button
+              type="button"
+              onClick={() => setEditOpen(true)}
               className="border-2 border-ink bg-mustard px-4 py-1 font-display text-xl tracking-wide hover:bg-flame"
             >
               Ubah
-            </Link>
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -196,9 +199,16 @@ export default function KendaraanDetail() {
               {deleteConflict && (
                 <p className="mt-1 text-ink">
                   Saran: nonaktifkan kendaraan ini lewat{' '}
-                  <Link to={`/kendaraan/${data.id}/edit`} className="font-semibold underline">
-                    halaman ubah
-                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConfirmOpen(false)
+                      setEditOpen(true)
+                    }}
+                    className="font-semibold underline"
+                  >
+                    form ubah
+                  </button>
                   .
                 </p>
               )}
@@ -208,6 +218,18 @@ export default function KendaraanDetail() {
         onConfirm={handleDelete}
         onCancel={() => setConfirmOpen(false)}
       />
+
+      {editOpen && (
+        <KendaraanFormModal
+          id={data.id}
+          onClose={() => setEditOpen(false)}
+          onSaved={(message) => {
+            setEditOpen(false)
+            setFlash(message)
+            setReloadKey((k) => k + 1)
+          }}
+        />
+      )}
     </div>
   )
 }

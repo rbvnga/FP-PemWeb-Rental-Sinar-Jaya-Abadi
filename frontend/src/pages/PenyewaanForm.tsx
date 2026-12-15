@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import DatePicker from '../components/DatePicker'
 import ErrorAlert from '../components/ErrorAlert'
-import Field from '../components/Field'
-import { filterInputClass } from '../components/FilterBar'
 import ItemRow from '../components/ItemRow'
+import Select from '../components/Select'
 import Loading from '../components/Loading'
 import SewaBerhasilDialog from '../components/SewaBerhasilDialog'
 import { useAuth } from '../context/AuthContext'
@@ -258,40 +258,30 @@ export default function PenyewaanForm() {
         {isAdmin && (
           <label className="block text-sm">
             <span className="mb-1 block font-semibold uppercase tracking-wide">Pelanggan</span>
-            <select
+            <Select
               value={pelangganId}
-              onChange={(e) => setPelangganId(e.target.value)}
-              aria-invalid={errors.pelangganId ? true : undefined}
-              className={`${filterInputClass} w-full ${errors.pelangganId ? 'border-racing' : ''}`}
-            >
-              <option value="">Pilih pelanggan...</option>
-              {pelangganOpsi.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nama} ({p.noHp})
-                </option>
-              ))}
-            </select>
+              onChange={setPelangganId}
+              invalid={Boolean(errors.pelangganId)}
+              options={[
+                { value: '', label: 'Pilih pelanggan...' },
+                ...pelangganOpsi.map((p) => ({ value: String(p.id), label: `${p.nama} (${p.noHp})` })),
+              ]}
+            />
             {errors.pelangganId && <span className="mt-1 block text-sm text-racing">{errors.pelangganId}</span>}
           </label>
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field
-            label="Tanggal mulai"
-            name="tanggalMulai"
-            type="date"
-            value={tanggalMulai}
-            onChange={(e) => setTanggalMulai(e.target.value)}
-            error={errors.tanggalMulai}
-          />
-          <Field
-            label="Tanggal selesai"
-            name="tanggalSelesai"
-            type="date"
-            value={tanggalSelesai}
-            onChange={(e) => setTanggalSelesai(e.target.value)}
-            error={errors.tanggalSelesai}
-          />
+          <label className="block text-sm">
+            <span className="mb-1 block font-semibold uppercase tracking-wide">Tanggal mulai</span>
+            <DatePicker value={tanggalMulai} onChange={setTanggalMulai} invalid={Boolean(errors.tanggalMulai)} />
+            {errors.tanggalMulai && <span className="mt-1 block text-sm text-racing">{errors.tanggalMulai}</span>}
+          </label>
+          <label className="block text-sm">
+            <span className="mb-1 block font-semibold uppercase tracking-wide">Tanggal selesai</span>
+            <DatePicker value={tanggalSelesai} onChange={setTanggalSelesai} invalid={Boolean(errors.tanggalSelesai)} />
+            {errors.tanggalSelesai && <span className="mt-1 block text-sm text-racing">{errors.tanggalSelesai}</span>}
+          </label>
         </div>
 
         <div>

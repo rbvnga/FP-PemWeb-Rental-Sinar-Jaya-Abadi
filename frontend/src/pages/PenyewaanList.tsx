@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import DataTable from '../components/DataTable'
+import DatePicker from '../components/DatePicker'
 import type { Column } from '../components/DataTable'
 import EmptyState from '../components/EmptyState'
 import ErrorAlert from '../components/ErrorAlert'
 import FilterBar, { filterInputClass } from '../components/FilterBar'
 import Loading from '../components/Loading'
 import Pagination from '../components/Pagination'
+import Select from '../components/Select'
 import StatusBadge from '../components/StatusBadge'
 import { useDebounce } from '../hooks/useDebounce'
 import { api, ApiError, buildQuery } from '../lib/api'
@@ -114,7 +116,7 @@ export default function PenyewaanList() {
     {
       header: 'Item',
       render: (p) => (
-        <span className="text-xs">
+        <span>
           {p.detail && p.detail.length > 0
             ? p.detail.map((d) => `${d.jumlah}× ${d.kendaraan?.nama ?? 'Kendaraan'}`).join(', ')
             : '-'}
@@ -162,62 +164,49 @@ export default function PenyewaanList() {
         </label>
         <label className="flex flex-col text-xs font-semibold uppercase">
           Status
-          <select
+          <Select
+            className="mt-1 min-w-44"
             value={status}
-            onChange={(e) => {
-              setStatus(e.target.value as StatusSewa | '')
+            onChange={(v) => {
+              setStatus(v as StatusSewa | '')
               setPage(1)
             }}
-            className={`${filterInputClass} mt-1 font-normal normal-case`}
-          >
-            <option value="">Semua status</option>
-            {STATUS_OPTIONS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
+            options={[{ value: '', label: 'Semua status' }, ...STATUS_OPTIONS]}
+          />
         </label>
         <label className="flex flex-col text-xs font-semibold uppercase">
           Mulai dari
-          <input
-            type="date"
+          <DatePicker
+            className="mt-1 min-w-44"
             value={dari}
-            onChange={(e) => {
-              setDari(e.target.value)
+            onChange={(v) => {
+              setDari(v)
               setPage(1)
             }}
-            className={`${filterInputClass} mt-1 font-normal`}
           />
         </label>
         <label className="flex flex-col text-xs font-semibold uppercase">
           Sampai
-          <input
-            type="date"
+          <DatePicker
+            className="mt-1 min-w-44"
             value={sampai}
-            onChange={(e) => {
-              setSampai(e.target.value)
+            onChange={(v) => {
+              setSampai(v)
               setPage(1)
             }}
-            className={`${filterInputClass} mt-1 font-normal`}
           />
         </label>
         <label className="flex flex-col text-xs font-semibold uppercase">
           Urutkan
-          <select
+          <Select
+            className="mt-1 min-w-52"
             value={sortValue}
-            onChange={(e) => {
-              setSortValue(e.target.value)
+            onChange={(v) => {
+              setSortValue(v)
               setPage(1)
             }}
-            className={`${filterInputClass} mt-1 font-normal normal-case`}
-          >
-            {SORT_OPTIONS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
+            options={SORT_OPTIONS}
+          />
         </label>
       </FilterBar>
             {loading ? (
