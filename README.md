@@ -411,7 +411,7 @@ Pengujian dilakukan melalui antarmuka aplikasi untuk memastikan fitur berjalan s
 | P3 | Pelanggan membatalkan pengajuan berstatus DIAJUKAN. | Status berubah menjadi DIBATALKAN dan stok tidak berubah. | ![P3 - Pelanggan Membatalkan Pengajuan](screenshots/uji2-p3-batal.png) |
 | P4 | Admin membatalkan pengajuan berstatus DISETUJUI. | Status berubah menjadi DIBATALKAN dan stok kendaraan dikembalikan. | ![P4 - Pembatalan Penyewaan Disetujui](screenshots/uji2-p4-batal-disetujui.png) |
 | P5 | Admin menambah, mengubah, dan menghapus kategori atau kendaraan sesuai aturan. | Data berhasil berubah dan tampilan daftar menyesuaikan perubahan. | ![P5 - Pengujian CRUD](screenshots/uji2-p5-crud.png) |
-| P6 | Pengguna melakukan pencarian, filter, pengurutan, dan pagination pada daftar penyewaan. | Data tampil sesuai kriteria pencarian dan filter. | `uji2-p6-filter.png` |
+| P6 | Pengguna melakukan pencarian, filter, pengurutan, dan pagination pada daftar penyewaan. | Data tampil sesuai kriteria pencarian dan filter. | ![P6](screenshots/uji2-p6-filter.png) |
 
 ### B. Negative Case
 
@@ -420,8 +420,8 @@ Pengujian dilakukan melalui antarmuka aplikasi untuk memastikan fitur berjalan s
 | N1 | Admin tidak menyetujui pengajuan dengan stok yang tidak mencukupi | Sistem menampilkan pesan tidak cukup stok. | ![](/screenshots/uji2-n1-stok-kurang.png) |
 | N2 | Admin tidak dapat menyetujui kembali ketika status sudah DISETUJUI. | Tidak terdapat tombol SETUJUI. | ![](/screenshots/uji2-n2-setujui-ulang.png) |
 | N3 | Admin tidak dapat melakukan serah terima pada status masih DIAJUKAN | Tidak terdapat tombol serah terima kendaraan. | ![](/screenshots/uji2-n3-transisi.png) |
-| N4 | Admin memproses pengembalian pada penyewaan yang belum BERJALAN. | Sistem menolak proses pengembalian dengan HTTP 409. | [text](README.md) ![text](screenshots/uji2-n4-kembalikan.png) |
-| N5 | Pelanggan membuat pengajuan dengan tanggal mulai di masa lalu. | Sistem menolak pengajuan dengan HTTP 400. | [text](README.md) ![text](screenshots/uji2-n4-kembalikan.png) |
+| N4 | Admin memproses pengembalian pada penyewaan yang belum BERJALAN. | Sistem menolak proses pengembalian dengan HTTP 409. | ![text](screenshots/uji2-n4-kembalikan.png) |
+| N5 | Pelanggan membuat pengajuan dengan tanggal mulai di masa lalu. | Sistem menolak pengajuan dengan HTTP 400. | ![text](screenshots/uji2-n4-kembalikan.png) |
 | N6 | Pelanggan membuat pengajuan dengan durasi lebih dari 30 hari. | Sistem menolak pengajuan dengan HTTP 422. | ![alt text](screenshots/uji2-n6-durasi.png) |
 | N7 | Pelanggan membuat pengajuan keempat ketika sudah memiliki tiga penyewaan aktif. | Sistem menolak pengajuan dengan HTTP 422. | ![alt text](screenshots/uji2-n7-batas-aktif.png) |
 | N8 | Pelanggan mencoba membatalkan penyewaan berstatus DISETUJUI. | Pelanggan tidak bisa membatalkan. | ![N8 - Batal Pelanggan](screenshots/uji2-n8-batal-pelanggan.png) |
