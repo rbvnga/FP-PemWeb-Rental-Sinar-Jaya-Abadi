@@ -421,7 +421,7 @@ Pengujian dilakukan melalui antarmuka aplikasi untuk memastikan fitur berjalan s
 | N2 | Admin mengirim ulang aksi persetujuan pada pengajuan yang sudah DISETUJUI. | Sistem menolak dengan HTTP 409 dan stok tidak berkurang dua kali. | `uji2-n2-setujui-ulang.png` |
 | N3 | Admin melakukan serah terima pada pengajuan yang masih DIAJUKAN. | Sistem menolak perpindahan status dengan HTTP 409. | `uji2-n3-transisi.png` |
 | N4 | Admin memproses pengembalian pada penyewaan yang belum BERJALAN. | Sistem menolak proses pengembalian dengan HTTP 409. | `uji2-n4-kembalikan.png` |
-| N5 | Pelanggan membuat pengajuan dengan tanggal mulai di masa lalu. | Sistem menolak pengajuan dengan HTTP 400. | `uji2-n5-tanggal.png` |
+| N5 | Pelanggan membuat pengajuan dengan tanggal mulai di masa lalu. | Sistem menolak pengajuan dengan HTTP 400. | `uji2-n5-tanggal.png` | *NANTI HAPUS INI*
 | N6 | Pelanggan membuat pengajuan dengan durasi lebih dari 30 hari. | Sistem menolak pengajuan dengan HTTP 422. | `uji2-n6-durasi.png` |
 | N7 | Pelanggan membuat pengajuan keempat ketika sudah memiliki tiga penyewaan aktif. | Sistem menolak pengajuan dengan HTTP 422. | `uji2-n7-batas-aktif.png` |
 | N8 | Pelanggan mencoba membatalkan penyewaan berstatus DISETUJUI. | Pelanggan tidak bisa membatalkan. | ![N8 - Batal Pelanggan](screenshots/uji2-n8-batal-pelanggan.png) |
