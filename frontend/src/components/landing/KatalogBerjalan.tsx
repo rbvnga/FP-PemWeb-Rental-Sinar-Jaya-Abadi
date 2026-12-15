@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import EmptyState from '../EmptyState'
 import ErrorAlert from '../ErrorAlert'
@@ -145,9 +145,99 @@ export default function KatalogBerjalan() {
       ? data
       : data.filter((k) => k.kategori.jenis === filter)
 
-  // Ulangi daftar agar satu "separuh" cukup lebar, lalu gandakan untuk loop mulus.
-  const ulang = daftar.length > 0 ? Math.max(1, Math.ceil(8 / daftar.length)) : 1
+  // Ulangi daftar agar satu "separuh" cukup lebar (>= 2x layar terlebar), lalu gandakan.
+  // Separuh pertama dan kedua identik, jadi posisi gulir bisa dilompatkan sejauh satu
+  // separuh tanpa terlihat: ujung rantai selalu tersambung ke kendaraan pertama.
+  const ulang = daftar.length > 0 ? Math.max(1, Math.ceil(24 / daftar.length)) : 1
   const separuh = Array.from({ length: ulang }, () => daftar).flat()
+
+  const jendelaRef = useRef<HTMLDivElement>(null)
+  const tampil = !loading && !error && daftar.length > 0
+
+  useEffect(() => {
+    const el = jendelaRef.current
+    if (!el || !tampil) return
+
+    // Tanpa animasi: salinan disembunyikan (CSS), cukup gulir manual biasa
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const KECEPATAN = 50 // px per detik
+    let jeda = false
+    let timerLepas: number | undefined
+    let posisi = 0
+    let terakhir = performance.now()
+    let raf = 0
+
+    const lebarSeparuh = () => el.scrollWidth / 2
+
+    // Jaga posisi di rentang [0.5, 1.5) separuh; karena dua separuh identik, lompatan tak terlihat
+    function bungkus() {
+      const h = lebarSeparuh()
+      if (el!.scrollLeft >= h * 1.5) el!.scrollLeft -= h
+      else if (el!.scrollLeft < h * 0.5) el!.scrollLeft += h
+      posisi = el!.scrollLeft
+    }
+
+    el.scrollLeft = lebarSeparuh()
+    posisi = el.scrollLeft
+
+    function frame(now: number) {
+      const dt = Math.min(now - terakhir, 100) / 1000
+      terakhir = now
+
+      if (!jeda) {
+        posisi += KECEPATAN * dt
+        el!.scrollLeft = posisi
+        bungkus()
+      }
+
+      raf = requestAnimationFrame(frame)
+    }
+
+    function saatGulir() {
+      // Gulir manual (scrollbar, roda mouse, sentuh): sinkronkan dan sambungkan ujungnya
+      if (jeda) bungkus()
+    }
+
+    const tahan = () => {
+      window.clearTimeout(timerLepas)
+      jeda = true
+    }
+    const lepas = () => {
+      window.clearTimeout(timerLepas)
+      timerLepas = window.setTimeout(() => {
+        jeda = false
+        posisi = el.scrollLeft
+      }, 1500)
+    }
+    const lepasCepat = () => {
+      window.clearTimeout(timerLepas)
+      jeda = false
+      posisi = el.scrollLeft
+    }
+
+    el.addEventListener('scroll', saatGulir, { passive: true })
+    el.addEventListener('mouseenter', tahan)
+    el.addEventListener('mouseleave', lepasCepat)
+    el.addEventListener('focusin', tahan)
+    el.addEventListener('focusout', lepasCepat)
+    el.addEventListener('touchstart', tahan, { passive: true })
+    el.addEventListener('touchend', lepas, { passive: true })
+
+    raf = requestAnimationFrame(frame)
+
+    return () => {
+      cancelAnimationFrame(raf)
+      window.clearTimeout(timerLepas)
+      el.removeEventListener('scroll', saatGulir)
+      el.removeEventListener('mouseenter', tahan)
+      el.removeEventListener('mouseleave', lepasCepat)
+      el.removeEventListener('focusin', tahan)
+      el.removeEventListener('focusout', lepasCepat)
+      el.removeEventListener('touchstart', tahan)
+      el.removeEventListener('touchend', lepas)
+    }
+  }, [tampil, filter, separuh.length])
 
   return (
     <section id="katalog" className="scroll-mt-24 bg-cream py-12">
@@ -158,7 +248,7 @@ export default function KatalogBerjalan() {
         <div className="mt-1 h-1.5 w-24 bg-mustard" />
         <p className="mt-3 max-w-2xl text-steel">
           Kendaraan yang saat ini bisa disewa. Arahkan kursor atau sentuh
-          untuk menjeda.
+          untuk menjeda, atau geser sendiri.
         </p>
 
         <div className="mt-4 flex gap-2" role="group" aria-label="Filter jenis kendaraan">
@@ -197,13 +287,8 @@ export default function KatalogBerjalan() {
             />
           </div>
         ) : (
-          <div className="marquee overflow-x-auto py-3 pl-4">
-            <div
-              className="marquee-track"
-              style={{
-                animationDuration: `${Math.max(30, separuh.length * 6)}s`,
-              }}
-            >
+          <div ref={jendelaRef} className="marquee py-3">
+            <div className="marquee-track">
               {[0, 1].map((salinan) => (
                 <div key={salinan} className="flex">
                   {separuh.map((k, i) => (

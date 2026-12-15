@@ -178,10 +178,33 @@ export async function getKendaraanById(
       });
     }
 
+    const isAdmin = req.user?.role === "ADMIN";
+
     const kendaraan = await prisma.kendaraan.findUnique({
       where: { id },
       include: {
         kategori: true,
+        // Riwayat penyewaan hanya untuk admin (memuat nama pelanggan lain).
+        ...(isAdmin
+          ? {
+              detail: {
+                orderBy: { penyewaan: { createdAt: "desc" as const } },
+                take: 50,
+                include: {
+                  penyewaan: {
+                    select: {
+                      id: true,
+                      kode: true,
+                      status: true,
+                      tanggalMulai: true,
+                      tanggalSelesai: true,
+                      pelanggan: { select: { nama: true } },
+                    },
+                  },
+                },
+              },
+            }
+          : {}),
       },
     });
 

@@ -11,13 +11,14 @@ interface MenuItem {
   roles: Role[]
 }
 
+// Beranda selalu menjadi menu pertama, tepat di sebelah logo
 const MENU: MenuItem[] = [
+  { to: '/beranda', label: 'Beranda', roles: ['ADMIN', 'PELANGGAN'] },
   { to: '/', label: 'Dashboard', roles: ['ADMIN'] },
   { to: '/penyewaan', label: 'Penyewaan', roles: ['ADMIN', 'PELANGGAN'] },
   { to: '/kendaraan', label: 'Kendaraan', roles: ['ADMIN', 'PELANGGAN'] },
   { to: '/kategori', label: 'Kategori', roles: ['ADMIN'] },
   { to: '/pelanggan', label: 'Pelanggan', roles: ['ADMIN'] },
-  { to: '/beranda', label: 'Beranda', roles: ['ADMIN', 'PELANGGAN'] },
 ]
 
 export default function Layout() {
