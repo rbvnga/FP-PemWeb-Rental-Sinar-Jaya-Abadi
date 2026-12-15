@@ -5,13 +5,18 @@ import DataTable from '../components/DataTable'
 import type { Column } from '../components/DataTable'
 import EmptyState from '../components/EmptyState'
 import ErrorAlert from '../components/ErrorAlert'
+import GambarKendaraan from '../components/GambarKendaraan'
 import Loading from '../components/Loading'
 import StatusBadge from '../components/StatusBadge'
 import { useAuth } from '../context/AuthContext'
 import { api, ApiError } from '../lib/api'
 import { formatRupiah, formatTanggal } from '../lib/format'
+import { daftarSpesifikasi } from '../lib/spesifikasi'
 import type { DataResponse } from '../types'
 import type { KendaraanDetail as KendaraanDetailData, RiwayatSewaKendaraan } from '../types/kendaraan'
+
+const BACK_BUTTON =
+  'inline-flex items-center gap-2 border-2 border-ink bg-paper px-4 py-1 font-display text-xl tracking-wide shadow-[3px_3px_0_0_var(--color-ink)] transition hover:-translate-y-0.5 hover:bg-mustard hover:shadow-[3px_3px_0_0_var(--color-racing)] active:translate-y-0 active:shadow-none'
 
 export default function KendaraanDetail() {
   const { id } = useParams()
@@ -72,11 +77,23 @@ export default function KendaraanDetail() {
   }
 
   if (loading) return <Loading />
-  if (error) return <ErrorAlert message={error} onRetry={() => setReloadKey((k) => k + 1)} />
+
+  if (error) {
+    return (
+      <div className="space-y-4">
+        <ErrorAlert message={error} onRetry={() => setReloadKey((k) => k + 1)} />
+        <Link to="/kendaraan" className={BACK_BUTTON}>
+          ‹ Kembali ke kendaraan
+        </Link>
+      </div>
+    )
+  }
+
   if (!data) return null
 
   const terpakai = data.stokTotal - data.stokTersedia
   const persenTersedia = data.stokTotal > 0 ? Math.round((data.stokTersedia / data.stokTotal) * 100) : 0
+  const spesifikasi = daftarSpesifikasi(data)
 
   const riwayatColumns: Column<RiwayatSewaKendaraan>[] = [
     {
@@ -105,37 +122,65 @@ export default function KendaraanDetail() {
         </p>
       )}
 
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <Link to="/kendaraan" className="text-sm font-semibold text-steel hover:underline">
-            ‹ Kembali ke daftar
-          </Link>
-          <h1 className="font-display text-5xl tracking-wide">{data.nama}</h1>
-          <p className="text-steel">
-            {data.merek} · {data.kategori?.nama ?? '-'} ({data.kategori?.jenis ?? '-'})
-          </p>
-        </div>
-        {isAdmin && (
-          <div className="flex gap-2">
-            <Link
-              to={`/kendaraan/${data.id}/edit`}
-              className="border-2 border-ink bg-mustard px-4 py-1 font-display text-xl tracking-wide hover:bg-flame"
-            >
-              Ubah
-            </Link>
-            <button
-              type="button"
-              onClick={() => {
-                setConfirmOpen(true)
-                setDeleteError('')
-                setDeleteConflict(false)
-              }}
-              className="border-2 border-ink bg-racing px-4 py-1 font-display text-xl tracking-wide text-cream hover:bg-flame"
-            >
-              Hapus
-            </button>
+      <div className="space-y-4">
+        <Link to="/kendaraan" className={BACK_BUTTON}>
+          ‹ Kembali ke kendaraan
+        </Link>
+
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="font-display text-5xl tracking-wide">{data.nama}</h1>
+            <p className="text-steel">
+              {data.merek} · {data.kategori?.nama ?? '-'} ({data.kategori?.jenis ?? '-'})
+            </p>
           </div>
-        )}
+          {isAdmin && (
+            <div className="flex gap-2">
+              <Link
+                to={`/kendaraan/${data.id}/edit`}
+                className="border-2 border-ink bg-mustard px-4 py-1 font-display text-xl tracking-wide hover:bg-flame"
+              >
+                Ubah
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmOpen(true)
+                  setDeleteError('')
+                  setDeleteConflict(false)
+                }}
+                className="border-2 border-ink bg-racing px-4 py-1 font-display text-xl tracking-wide text-cream hover:bg-flame"
+              >
+                Hapus
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="grid items-stretch gap-6 md:grid-cols-2">
+        <GambarKendaraan kendaraan={data} eager className="self-start border-2 border-ink" />
+
+        <section className="flex flex-col">
+          <h2 className="mb-2 font-display text-3xl tracking-wide">Spesifikasi</h2>
+          {spesifikasi.length === 0 ? (
+            <p className="flex flex-1 items-center justify-center border-2 border-dashed border-steel/60 bg-paper px-3 py-2 text-sm text-steel">
+              Spesifikasi belum diisi
+            </p>
+          ) : (
+            <dl className="grid flex-1 auto-rows-fr border-2 border-ink bg-paper px-4 py-2">
+              {spesifikasi.map((item) => (
+                <div
+                  key={item.label}
+                  className="flex items-center justify-between gap-3 border-b border-dashed border-steel/30 last:border-b-0"
+                >
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-steel">{item.label}</dt>
+                  <dd className="text-lg font-semibold">{item.nilai}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </section>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">

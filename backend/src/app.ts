@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import path from "node:path";
 import authRoutes from "./routes/auth.routes.js";
 import kategoriRoutes from "./routes/kategori.routes.js";
 import kendaraanRoutes from "./routes/kendaraan.routes.js";
@@ -13,6 +14,9 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+// Layani file upload (tanpa listing direktori, hanya file statis)
+app.use("/uploads", express.static(path.resolve(process.cwd(), "uploads"), { index: false, dotfiles: "ignore" }));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/kategori", kategoriRoutes);

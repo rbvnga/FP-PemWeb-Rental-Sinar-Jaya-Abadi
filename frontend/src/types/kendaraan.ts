@@ -1,5 +1,17 @@
 import type { Kendaraan, Meta, StatusSewa } from './index'
 
+export type TransmisiKendaraan = 'MATIC' | 'MANUAL'
+export type BahanBakarKendaraan = 'BENSIN' | 'DIESEL' | 'LISTRIK' | 'HYBRID'
+
+// Spesifikasi opsional kendaraan; semua field boleh kosong/null.
+export interface SpesifikasiKendaraan {
+  transmisi?: TransmisiKendaraan | null
+  kapasitasMesinCc?: number | null
+  jumlahKursi?: number | null
+  bahanBakar?: BahanBakarKendaraan | null
+  tahunProduksi?: number | null
+}
+
 export interface RiwayatSewaKendaraan {
   id: number
   jumlah: number

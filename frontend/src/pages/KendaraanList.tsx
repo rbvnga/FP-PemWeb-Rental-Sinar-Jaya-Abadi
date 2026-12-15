@@ -134,7 +134,7 @@ export default function KendaraanList() {
   }
 
   const columns: Column<Kendaraan>[] = [
-    {
+        {
       header: 'Kendaraan',
       render: (k) => (
         <div>
