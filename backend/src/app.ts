@@ -8,6 +8,7 @@ import pelangganRoutes from "./routes/pelanggan.routes.js";
 import opsiRoutes from "./routes/opsi.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
 import penyewaanRoutes from "./routes/penyewaan.routes.js";
+import publikRoutes from "./routes/publik.routes.js";
 import { errorHandler } from "./middlewares/error.middleware.js";
 
 const app = express();
@@ -25,6 +26,7 @@ app.use("/api/pelanggan", pelangganRoutes);
 app.use("/api/opsi", opsiRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/penyewaan", penyewaanRoutes);
+app.use("/api/publik", publikRoutes);
 
 app.get("/api/health", (_req, res) => {
   res.status(200).json({
