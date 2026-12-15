@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Faq from '../components/landing/Faq'
 import KatalogBerjalan from '../components/landing/KatalogBerjalan'
@@ -16,11 +17,62 @@ const LINK_ANCHOR = [
 
 function Navbar() {
   const { user, loading, logout } = useAuth()
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  const tutup = () => setMenuOpen(false)
+
+  const tombolAkun = (mobile: boolean) => {
+    const dasar = `border-2 px-3 py-1 text-center font-display text-lg tracking-wide ${
+      mobile ? 'flex-1 py-2 text-xl' : ''
+    }`
+
+    if (loading) return null
+
+    return user ? (
+      <>
+        <Link
+          to={user.role === 'ADMIN' ? '/' : '/penyewaan'}
+          onClick={tutup}
+          className={`${dasar} border-cream hover:bg-steel`}
+        >
+          {user.role === 'ADMIN' ? 'Ke Dashboard' : 'Penyewaan Saya'}
+        </Link>
+        <button
+          type="button"
+          onClick={logout}
+          className={`${dasar} border-cream hover:bg-racing`}
+        >
+          Keluar
+        </button>
+      </>
+    ) : (
+      <>
+        <Link
+          to="/login"
+          onClick={tutup}
+          className={`${dasar} border-cream hover:bg-steel`}
+        >
+          Masuk
+        </Link>
+        <Link
+          to="/daftar"
+          onClick={tutup}
+          className={`${dasar} border-mustard bg-mustard text-ink hover:bg-flame`}
+        >
+          Daftar
+        </Link>
+      </>
+    )
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b-4 border-mustard bg-ink text-cream">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
-        <a href="#beranda" className="flex items-center gap-2 font-display tracking-wide">
+      <div className="mx-auto flex max-w-6xl items-center gap-x-6 px-4 py-2">
+        <a
+          href="#beranda"
+          onClick={tutup}
+          className="flex shrink-0 items-center gap-2 whitespace-nowrap font-display tracking-wide"
+        >
           <img
             src={logoSJA}
             alt="Logo Sinar Jaya Abadi"
@@ -32,54 +84,84 @@ function Navbar() {
           </span>
         </a>
 
-        <nav aria-label="Navigasi halaman" className="flex flex-1 flex-wrap gap-1">
+        {/* Menu desktop */}
+        <nav aria-label="Navigasi halaman" className="hidden flex-1 gap-1 lg:flex">
           {LINK_ANCHOR.map((l) => (
             <a
               key={l.href}
               href={l.href}
-              className="rounded px-3 py-1 font-display text-lg uppercase tracking-wide hover:bg-steel"
+              className="whitespace-nowrap rounded px-3 py-1 font-display text-lg uppercase tracking-wide hover:bg-steel"
             >
               {l.label}
             </a>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2 text-sm">
-          {loading ? null : user ? (
-            <>
-              <span className="hidden sm:inline">{user.nama ?? user.email}</span>
-              <Link
-                to={user.role === 'ADMIN' ? '/' : '/penyewaan'}
-                className="border-2 border-cream px-3 py-1 font-display text-lg tracking-wide hover:bg-steel"
-              >
-                {user.role === 'ADMIN' ? 'Ke Dashboard' : 'Penyewaan Saya'}
-              </Link>
-              <button
-                type="button"
-                onClick={logout}
-                className="border-2 border-cream px-3 py-1 font-display text-lg tracking-wide hover:bg-racing"
-              >
-                Keluar
-              </button>
-            </>
-          ) : (
-            <>
-              <Link
-                to="/login"
-                className="border-2 border-cream px-3 py-1 font-display text-lg tracking-wide hover:bg-steel"
-              >
-                Masuk
-              </Link>
-              <Link
-                to="/daftar"
-                className="border-2 border-mustard bg-mustard px-3 py-1 font-display text-lg tracking-wide text-ink hover:bg-flame"
-              >
-                Daftar
-              </Link>
-            </>
+        <div className="hidden items-center gap-2 text-sm lg:flex">
+          {user && (
+            <span className="hidden max-w-40 truncate xl:inline">
+              {user.nama ?? user.email}
+            </span>
           )}
+          {tombolAkun(false)}
         </div>
+
+        {/* Tombol hamburger (layar kecil) */}
+        <button
+          type="button"
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
+          aria-expanded={menuOpen}
+          aria-controls="menu-landing"
+          className="ml-auto inline-flex h-11 w-11 shrink-0 items-center justify-center border-2 border-cream hover:bg-steel lg:hidden"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className="h-6 w-6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.5}
+            strokeLinecap="round"
+          >
+            {menuOpen ? (
+              <path d="M6 6l12 12M18 6L6 18" />
+            ) : (
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            )}
+          </svg>
+        </button>
       </div>
+
+      {/* Panel menu layar kecil */}
+      {menuOpen && (
+        <div id="menu-landing" className="border-t border-cream/20 lg:hidden">
+          <nav
+            aria-label="Navigasi halaman"
+            className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-3"
+          >
+            {LINK_ANCHOR.map((l) => (
+              <a
+                key={l.href}
+                href={l.href}
+                onClick={tutup}
+                className="rounded px-3 py-2.5 font-display text-xl uppercase tracking-wide hover:bg-steel"
+              >
+                {l.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="mx-auto flex max-w-6xl flex-col gap-3 border-t border-cream/20 px-4 py-3">
+            {user && (
+              <span className="min-w-0 break-all text-sm">
+                {user.nama ?? user.email}
+              </span>
+            )}
+            <div className="flex gap-2">{tombolAkun(true)}</div>
+          </div>
+        </div>
+      )}
     </header>
   )
 }
