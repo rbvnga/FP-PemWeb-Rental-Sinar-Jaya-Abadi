@@ -46,3 +46,24 @@ body {
   color: var(--color-ink);
   font-family: var(--font-body);
 }
+
+/* Efek kendaraan melintas saat sewa berhasil diajukan */
+.vehicle-flyby {
+  animation-name: vehicle-flyby;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  animation-fill-mode: forwards;
+  will-change: transform;
+}
+
+.vehicle-wheel {
+  animation: vehicle-wheel 0.35s linear infinite;
+}
+
+@keyframes vehicle-flyby {
+  from { transform: translateX(-10rem); }
+  to { transform: translateX(100vw); }
+}
+
+@keyframes vehicle-wheel {
+  to { transform: rotate(360deg); }
+}
