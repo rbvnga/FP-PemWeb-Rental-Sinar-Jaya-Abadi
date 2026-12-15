@@ -398,7 +398,7 @@ Pengujian dilakukan melalui antarmuka aplikasi untuk memastikan fitur berjalan s
 | 3 | Login sebagai admin dan setujui pengajuan. | Status berubah menjadi DISETUJUI dan stok berkurang sesuai jumlah kendaraan. | ![uji1-03-disetujui](screenshots/uji1-03-disetujui.png), ![uji1-04-stok-berkurang](screenshots/uji1-04-stok-berkurang.png) |
 | 4 | Admin melakukan serah terima kendaraan. | Status berubah menjadi BERJALAN. | ![uji1-05-berjalan](screenshots/uji1-05-berjalan.png) |
 | 5 | Admin memproses pengembalian tepat waktu. | Status berubah menjadi DIKEMBALIKAN, denda bernilai nol, dan stok kendaraan kembali seperti semula. | ![uji1-06-dikembalikan](screenshots/uji1-06-dikembalikan.png) ![uji1-07-stok-kembali](screenshots/uji1-07-stok-kembali.png) |
-| 6 | Ulangi proses dengan tanggal pengembalian dua hari terlambat. | Sistem menghitung denda sesuai rumus dan menampilkan nominal denda pada detail penyewaan. | [uji1-08-stok-denda](screenshots/uji1-08-denda.png) [uji1-08-stok-denda1](screenshots/uji1-08-denda1.png) |
+| 6 | Ulangi proses dengan tanggal pengembalian dua hari terlambat. | Sistem menghitung denda sesuai rumus dan menampilkan nominal denda pada detail penyewaan. | [uji1-08-stok-denda](screenshots/uji1-08-denda.png)<br>  <br>[uji1-08-stok-denda1](screenshots/uji1-08-denda1.png) |
 
 ## 4.2 Skenario 2: Positive Case dan Negative Case
 
@@ -411,7 +411,7 @@ Pengujian dilakukan melalui antarmuka aplikasi untuk memastikan fitur berjalan s
 | P3 | Pelanggan membatalkan pengajuan berstatus DIAJUKAN. | Status berubah menjadi DIBATALKAN dan stok tidak berubah. | ![P3 - Pelanggan Membatalkan Pengajuan](screenshots/uji2-p3-batal.png) |
 | P4 | Admin membatalkan pengajuan berstatus DISETUJUI. | Status berubah menjadi DIBATALKAN dan stok kendaraan dikembalikan. | ![P4 - Pembatalan Penyewaan Disetujui](screenshots/uji2-p4-batal-disetujui.png) |
 | P5 | Admin menambah, mengubah, dan menghapus kategori atau kendaraan sesuai aturan. | Data berhasil berubah dan tampilan daftar menyesuaikan perubahan. | ![P5 - Pengujian CRUD](screenshots/uji2-p5-crud.png) |
-| P6 | Pengguna melakukan pencarian, filter, pengurutan, dan pagination pada daftar penyewaan. | Data tampil sesuai kriteria pencarian dan filter. | ![P6](screenshots/uji2-p6-filter.png) |
+| P6 | Pengguna melakukan pencarian, filter, pengurutan, dan pagination pada daftar penyewaan. | Data tampil sesuai kriteria pencarian dan filter. | ![P6](screenshots/uji2-p6-filter.png.jpeg) |
 
 ### B. Negative Case
 
