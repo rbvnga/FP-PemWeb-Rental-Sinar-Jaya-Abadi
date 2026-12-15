@@ -383,26 +383,65 @@ Setiap perubahan status menggunakan pemeriksaan status sebelumnya (*compare-and-
 
 # BAB IV. PENGUJIAN
 
-# BAB V. KONTRIBUSI ANGGOTA 
-## 4 Peta Fitur dan Penanggung Jawab
+Pengujian dilakukan melalui antarmuka aplikasi untuk memastikan fitur berjalan sesuai kebutuhan dan aturan bisnis. Pengujian dibagi menjadi tiga skenario utama, yaitu alur berhasil, positive dan negative case, serta kesesuaian data dashboard.
 
-### 4.1 Fitur Utama
+## 4.1 Skenario 1: Alur Berhasil
 
-| Fitur | Backend | Frontend |
-|---|---|---|
-| Autentikasi: login dan `/auth/me` | Dian (116) | Reva (011) |
-| Autentikasi: daftar akun | Reva (011) | Reva (011) |
-| Kategori | Dian (116) | Dian (116) |
-| Kendaraan | Dian (116) | Nathania (089) |
-| Pelanggan | Dian (116) | Dian (116) |
-| Form pengajuan sewa | Dea (035) | Reva (011) |
-| Daftar penyewaan | Dea (035) | Reva (011) |
-| Detail penyewaan dan aksi status | Dea (035) | Dea (035) |
-| Dashboard monitoring | Nathania (089) | Nathania (089) |
+**Tujuan:** Memastikan proses penyewaan dari pengajuan hingga pengembalian berjalan dengan benar dan perubahan data tersimpan di database.
 
-## 4.2 Ringkasan Tanggung Jawab
+**Data pengujian:** Pelanggan mengajukan penyewaan dua unit Xenia dan satu unit NMAX selama tiga hari.
 
-- Dea (035)  : Aturan penyewaan, transaksi, perubahan status, dan CRUD penyewaan
-- Dian (116) : Database, autentikasi backend, kategori, kendaraan, dan pelanggan
-- Reva (011) : Fondasi frontend, token login, login, daftar akun, dan form penyewaan
-- Nathania (089) : Dashboard monitoring, agregasi data, auto-refresh, komponen bersama, dan halaman kendaraan
+| No. | Langkah Pengujian | Hasil yang Diharapkan | Bukti |
+|---|---|---|---|
+| 1 | Catat stok awal Xenia dan NMAX melalui halaman kendaraan. | Stok awal kedua kendaraan dapat diketahui. | `uji1-01-stok-awal.png` |
+| 2 | Login sebagai pelanggan dan buat pengajuan dua Xenia dan satu NMAX selama tiga hari. | Pengajuan berhasil dibuat, status DIAJUKAN, total biaya sesuai perhitungan, dan stok belum berubah. | `uji1-02-pengajuan-dibuat.png` |
+| 3 | Login sebagai admin dan setujui pengajuan. | Status berubah menjadi DISETUJUI dan stok berkurang sesuai jumlah kendaraan. | ![uji1-03-stok-sebelum](/screenshots/image.png) ![uji1-03-disetujui](/screenshots/image-1.png) ![uji1-04-stok-berkurang](/screenshots/image-2.png) |
+| 4 | Admin melakukan serah terima kendaraan. | Status berubah menjadi BERJALAN. | ![uji1-05-serah-terima](/screenshots/image-3.png) ![uji1-05-berjalan](/screenshots/image-4.png) |
+| 5 | Admin memproses pengembalian tepat waktu. | Status berubah menjadi DIKEMBALIKAN, denda bernilai nol, dan stok kendaraan kembali seperti semula. | ![uji1-06-dikembalikan](/screenshots/image-5.png) ![uji1-07-stok-kembali](/screenshots/image-6.png) |
+| 6 | Ulangi proses dengan tanggal pengembalian dua hari terlambat. | Sistem menghitung denda sesuai rumus dan menampilkan nominal denda pada detail penyewaan. | ![uji1-08-pengembalian](/screenshots/image-7.png) ![uji1-08-uji-denda](/screenshots/image-8.png) |
+
+## 4.2 Skenario 2: Positive Case dan Negative Case
+
+### A. Positive Case
+
+| No. | Kasus Pengujian | Hasil yang Diharapkan | Bukti |
+|---|---|---|---|
+| P1 | Pelanggan mendaftarkan akun baru. | Akun dan profil pelanggan berhasil dibuat dan pelanggan dapat login. | `uji2-p1-daftar.png` |
+| P2 | Admin menolak pengajuan dengan alasan penolakan. | Status berubah menjadi DITOLAK, alasan tersimpan, dan stok tidak berubah. | `uji2-p2-tolak.png` |
+| P3 | Pelanggan membatalkan pengajuan berstatus DIAJUKAN. | Status berubah menjadi DIBATALKAN dan stok tidak berubah. | `uji2-p3-batal.png` |
+| P4 | Admin membatalkan pengajuan berstatus DISETUJUI. | Status berubah menjadi DIBATALKAN dan stok kendaraan dikembalikan. | `uji2-p4-batal-disetujui.png` |
+| P5 | Admin menambah, mengubah, dan menghapus kategori atau kendaraan sesuai aturan. | Data berhasil berubah dan tampilan daftar menyesuaikan perubahan. | `uji2-p5-crud.png` |
+| P6 | Pengguna melakukan pencarian, filter, pengurutan, dan pagination pada daftar penyewaan. | Data tampil sesuai kriteria pencarian dan filter. | `uji2-p6-filter.png` |
+
+### B. Negative Case
+
+| No. | Kasus Pengujian | Hasil yang Diharapkan | Bukti |
+|---|---|---|---|
+| N1 | Pengajuan 2 Xenia tapi stok tersisa 1 | Sistem menampilkan stok tidak cukup | ![uji2-n1-pengajuan](/screenshots/image-9.png)![uji2-n1-stok-kurang](/screenshots/image-10.png) |
+| N2 | Admin mengirim ulang aksi persetujuan pada pengajuan yang sudah DISETUJUI. | Tidak tersedia tombol SETUJUI ketika sudah disetujui. | ![uji2-n2-persetujuan-ulang](/screenshots/image-11.png) |
+| N3 | Admin melakukan serah terima pada pengajuan yang masih DIAJUKAN. | Tidak dapat melakukan serah terima apabila masih dalam status DIAJUKAn | ![uji2-n3-serah-terima](/screenshots/image-12.png) |
+| N4 | Admin memproses pengembalian pada penyewaan yang belum BERJALAN. | Sistem menolak proses pengembalian dengan HTTP 409. | `uji2-n4-kembalikan.png` |
+| N5 | Pelanggan membuat pengajuan dengan tanggal mulai di masa lalu. | Sistem menolak pengajuan dengan HTTP 400. | `uji2-n5-tanggal.png` |
+| N6 | Pelanggan membuat pengajuan dengan durasi lebih dari 30 hari. | Sistem menolak pengajuan dengan HTTP 422. | `uji2-n6-durasi.png` |
+| N7 | Pelanggan membuat pengajuan keempat ketika sudah memiliki tiga penyewaan aktif. | Sistem menolak pengajuan dengan HTTP 422. | `uji2-n7-batas-aktif.png` |
+| N8 | Pelanggan mencoba membatalkan penyewaan berstatus DISETUJUI. | Sistem menolak aksi pelanggan dengan HTTP 403. | `uji2-n8-batal-pelanggan.png` |
+| N9 | Pelanggan membuka detail penyewaan milik pelanggan lain. | Sistem menolak akses dengan HTTP 403. | `uji2-n9-akses-lain.png` |
+| N10 | Pelanggan membuka halaman khusus admin seperti `/kategori` atau `/pelanggan`. | Pengguna diarahkan ke halaman 403. | `uji2-n10-403.png` |
+| N11 | Admin menghapus kategori yang masih digunakan kendaraan. | Sistem menolak penghapusan dengan HTTP 409. | `uji2-n11-hapus-kategori.png` |
+| N12 | Pengguna mendaftar menggunakan email atau nomor KTP yang sudah terdaftar. | Sistem menolak pendaftaran karena data duplikat. | `uji2-n12-duplikat.png` |
+| N13 | Pengguna login menggunakan password yang salah. | Login gagal dan pesan kesalahan ditampilkan. | `uji2-n13-login-salah.png` |
+
+## 4.3 Skenario 3: Kesesuaian Data Dashboard
+
+**Tujuan:** Memastikan data pada dashboard sesuai dengan seluruh data penyewaan dan stok yang tersimpan di database, bukan hanya data yang sedang tampil pada halaman pertama.
+
+| No. | Langkah Pengujian | Hasil yang Diharapkan | Bukti |
+|---|---|---|---|
+| 1 | Login sebagai admin dan buka dashboard. Catat jumlah penyewaan berdasarkan status dan total pengajuan. | Dashboard menampilkan ringkasan seluruh data penyewaan. | `uji3-01-dashboard.png` |
+| 2 | Buka halaman penyewaan, filter status DIAJUKAN, lalu catat total data. | Total data sesuai dengan jumlah DIAJUKAN pada dashboard, termasuk data di halaman lain. | `uji3-02-filter-diajukan.png` |
+| 3 | Ulangi pemeriksaan untuk status DISETUJUI, BERJALAN, DIKEMBALIKAN, DITOLAK, dan DIBATALKAN. | Seluruh jumlah data sesuai dengan rekap dashboard. | `uji3-03-filter-lain.png` |
+| 4 | Buka daftar penyewaan tanpa filter dan pindah ke halaman kedua atau ketiga. | Total seluruh data tetap sesuai dengan total pengajuan pada dashboard. | `uji3-04-halaman-lain.png` |
+| 5 | Biarkan dashboard terbuka, kemudian ubah status penyewaan melalui tab lain. | Dashboard memperbarui data secara otomatis dalam interval sekitar tujuh detik. | `uji3-05-auto-refresh-sebelum.png`, `uji3-06-auto-refresh-sesudah.png` |
+| 6 | Bandingkan informasi stok per kategori pada dashboard dengan halaman kendaraan. | Stok total, stok tersedia, dan stok terpakai sesuai dengan data kendaraan. | `uji3-07-stok-kategori.png` |
+
+Dashboard mengambil data agregasi dari seluruh record database melalui backend. Rekap status menggunakan pengelompokan berdasarkan status

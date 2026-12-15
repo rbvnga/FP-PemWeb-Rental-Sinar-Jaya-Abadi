@@ -1,6 +1,5 @@
 
 import type { Request, Response, NextFunction } from "express";
-import multer from "multer";
 import { Prisma } from "../../generated/prisma/client.js";
 import { AppError } from "../lib/AppError.js";
 
@@ -14,19 +13,6 @@ export function errorHandler(
     return res.status(error.statusCode).json({
       message: error.message,
       errors: error.errors,
-    });
-  }
-
-  // Error dari multer (mis. file terlalu besar) memakai format error yang sama.
-  if (error instanceof multer.MulterError) {
-    const pesan =
-      error.code === "LIMIT_FILE_SIZE"
-        ? "Ukuran gambar maksimal 2 MB."
-        : "File gambar tidak valid.";
-
-    return res.status(400).json({
-      message: pesan,
-      errors: { gambar: pesan },
     });
   }
 
