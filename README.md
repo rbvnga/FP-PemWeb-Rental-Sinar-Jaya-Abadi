@@ -426,7 +426,7 @@ Pengujian dilakukan melalui antarmuka aplikasi untuk memastikan fitur berjalan s
 | N7 | Pelanggan membuat pengajuan keempat ketika sudah memiliki tiga penyewaan aktif. | Sistem menolak pengajuan dengan HTTP 422. | ![alt text](screenshots/uji2-n7-batas-aktif.png) |
 | N8 | Pelanggan mencoba membatalkan penyewaan berstatus DISETUJUI. | Pelanggan tidak bisa membatalkan. | ![N8 - Batal Pelanggan](screenshots/uji2-n8-batal-pelanggan.png) |
 | N9 | Pelanggan membuka detail penyewaan milik pelanggan lain. | Pelanggan tidak bisa membuka detail penyewaan orang. | ![N9 - Akses Penyewaan Orang Lain](screenshots/uji2-n9-akses-lain.png) |
-| N10 | Pelanggan membuka halaman khusus admin seperti `/kategori` atau `/pelanggan`. | Pengguna diarahkan ke halaman 403. | `uji2-n10-403.png` |
+| N10 | Pelanggan membuka halaman khusus admin seperti `/kategori` atau `/pelanggan`. | Pengguna diarahkan ke halaman 403. | ![N10](screenshots/uji2-n10-403.png.jpeg) |
 | N11 | Admin menghapus kategori yang masih digunakan kendaraan. | Sistem menolak penghapusan dengan HTTP 409. | ![N11 - Hapus Kategori](screenshots/uji2-n11-hapus-kategori.png) |
 | N12 | Pengguna mendaftar menggunakan email atau nomor KTP yang sudah terdaftar. | Sistem menolak pendaftaran karena data duplikat. | ![N12 - Data Duplikat](screenshots/uji2-n12-duplikat.png) |
 | N13 | Pengguna login menggunakan password yang salah. | Login gagal dan pesan kesalahan ditampilkan. | ![alt text](screenshots/uji2-n13-login-salah.png) |
