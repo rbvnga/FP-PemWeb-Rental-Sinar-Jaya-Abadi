@@ -420,10 +420,10 @@ Pengujian dilakukan melalui antarmuka aplikasi untuk memastikan fitur berjalan s
 | N1 | Admin tidak menyetujui pengajuan dengan stok yang tidak mencukupi | Sistem menampilkan pesan tidak cukup stok. | ![](/screenshots/uji2-n1-stok-kurang.png) |
 | N2 | Admin tidak dapat menyetujui kembali ketika status sudah DISETUJUI. | Tidak terdapat tombol SETUJUI. | ![](/screenshots/uji2-n2-setujui-ulang.png) |
 | N3 | Admin tidak dapat melakukan serah terima pada status masih DIAJUKAN | Tidak terdapat tombol serah terima kendaraan. | ![](/screenshots/uji2-n3-transisi.png) |
-| N4 | Admin memproses pengembalian pada penyewaan yang belum BERJALAN. | Sistem menolak proses pengembalian dengan HTTP 409. | `uji2-n4-kembalikan.png` |
-| N5 | Pelanggan membuat pengajuan dengan tanggal mulai di masa lalu. | Sistem menolak pengajuan dengan HTTP 400. | `uji2-n5-tanggal.png` |
-| N6 | Pelanggan membuat pengajuan dengan durasi lebih dari 30 hari. | Sistem menolak pengajuan dengan HTTP 422. | `uji2-n6-durasi.png` |
-| N7 | Pelanggan membuat pengajuan keempat ketika sudah memiliki tiga penyewaan aktif. | Sistem menolak pengajuan dengan HTTP 422. | `uji2-n7-batas-aktif.png` |
+| N4 | Admin memproses pengembalian pada penyewaan yang belum BERJALAN. | Sistem menolak proses pengembalian dengan HTTP 409. | [text](README.md) ![text](screenshots/uji2-n4-kembalikan.png) |
+| N5 | Pelanggan membuat pengajuan dengan tanggal mulai di masa lalu. | Sistem menolak pengajuan dengan HTTP 400. | [text](README.md) ![text](screenshots/uji2-n4-kembalikan.png) |
+| N6 | Pelanggan membuat pengajuan dengan durasi lebih dari 30 hari. | Sistem menolak pengajuan dengan HTTP 422. | ![alt text](screenshots/uji2-n6-durasi.png) |
+| N7 | Pelanggan membuat pengajuan keempat ketika sudah memiliki tiga penyewaan aktif. | Sistem menolak pengajuan dengan HTTP 422. | ![alt text](screenshots/uji2-n7-batas-aktif.png) |
 | N8 | Pelanggan mencoba membatalkan penyewaan berstatus DISETUJUI. | Pelanggan tidak bisa membatalkan. | ![N8 - Batal Pelanggan](screenshots/uji2-n8-batal-pelanggan.png) |
 | N9 | Pelanggan membuka detail penyewaan milik pelanggan lain. | Pelanggan tidak bisa membuka detail penyewaan orang. | ![N9 - Akses Penyewaan Orang Lain](screenshots/uji2-n9-akses-lain.png) |
 | N10 | Pelanggan membuka halaman khusus admin seperti `/kategori` atau `/pelanggan`. | Pengguna diarahkan ke halaman 403. | `uji2-n10-403.png` |
