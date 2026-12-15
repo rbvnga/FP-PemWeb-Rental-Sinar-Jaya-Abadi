@@ -17,6 +17,7 @@ const MENU: MenuItem[] = [
   { to: '/kendaraan', label: 'Kendaraan', roles: ['ADMIN', 'PELANGGAN'] },
   { to: '/kategori', label: 'Kategori', roles: ['ADMIN'] },
   { to: '/pelanggan', label: 'Pelanggan', roles: ['ADMIN'] },
+  { to: '/beranda', label: 'Beranda', roles: ['ADMIN', 'PELANGGAN'] },
 ]
 
 export default function Layout() {
