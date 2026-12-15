@@ -7,9 +7,36 @@ import StatCard from '../components/StatCard'
 import StatusBadge from '../components/StatusBadge'
 import { usePolling } from '../hooks/usePolling'
 import { api, ApiError } from '../lib/api'
-import { formatRupiah, formatWaktu } from '../lib/format'
+import { formatJam, formatRupiah, formatTanggalPendek, formatWaktu } from '../lib/format'
 import type { DataResponse } from '../types'
+import type { StatusSewa } from '../types'
 import type { RingkasanDashboard } from '../types/dashboard'
+
+// Pesan log yang hanya mengulang isi badge status; tidak perlu ditampilkan lagi.
+// Pesan lain (alasan penolakan, denda > 0, dsb.) dianggap penting dan tetap tampil.
+const KETERANGAN_UMUM = [
+  /^Pengajuan penyewaan dibuat\.?$/i,
+  /^Pengajuan disetujui\.?$/i,
+  /^Penyewaan dibatalkan\.?$/i,
+  /^Kendaraan telah diserahkan kepada pelanggan\.?$/i,
+  /^Kendaraan dikembalikan\. Denda: 0\.?$/i,
+]
+
+function keteranganPenting(keterangan: string | null): string | null {
+  const teks = keterangan?.trim()
+  if (!teks || KETERANGAN_UMUM.some((re) => re.test(teks))) return null
+  return teks
+}
+
+// Garis aksen di sisi kiri tiap aktivitas, warnanya mengikuti status tujuan
+const AKSEN_STATUS: Record<StatusSewa, string> = {
+  DIAJUKAN: 'border-l-mustard',
+  DISETUJUI: 'border-l-steel',
+  BERJALAN: 'border-l-flame',
+  DIKEMBALIKAN: 'border-l-emerald-600',
+  DITOLAK: 'border-l-racing',
+  DIBATALKAN: 'border-l-slate-400',
+}
 
 const INTERVAL_MS = 7000 // auto-refresh tiap 7 detik (syarat: 5–10 detik)
 
@@ -136,22 +163,51 @@ export default function Dashboard() {
         {data.aktivitasTerakhir.length === 0 ? (
           <EmptyState message="Belum ada perubahan status." />
         ) : (
-          <ol className="divide-y-2 divide-ink/15">
-            {data.aktivitasTerakhir.map((log) => (
-              <li key={log.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
-                <span className="w-28 shrink-0 text-xs text-steel">{formatWaktu(log.createdAt)}</span>
-                <Link to={`/penyewaan/${log.penyewaan.id}`} className="font-semibold text-racing hover:underline">
-                  {log.penyewaan.kode}
-                </Link>
-                {log.dariStatus ? <StatusBadge status={log.dariStatus} /> : <span className="text-xs">(baru)</span>}
-                <span>→</span>
-                <StatusBadge status={log.keStatus} />
-                <span className="text-steel">
-                  oleh {log.oleh} ({log.role.toLowerCase()})
-                </span>
-                {log.keterangan && <span className="basis-full pl-31 text-xs italic">“{log.keterangan}”</span>}
-              </li>
-            ))}
+          <ol className="border-2 border-ink/15">
+            {data.aktivitasTerakhir.map((log) => {
+              const penting = keteranganPenting(log.keterangan)
+
+              return (
+                <li
+                  key={log.id}
+                  className={`grid items-center gap-x-4 gap-y-1 border-b-2 border-l-8 border-b-ink/15 px-4 py-2.5 text-sm transition-colors last:border-b-0 hover:bg-mustard/20 sm:grid-cols-[5.5rem_10rem_1fr_auto] ${AKSEN_STATUS[log.keStatus]}`}
+                >
+                  <div className="leading-tight">
+                    <p className="font-semibold">{formatTanggalPendek(log.createdAt)}</p>
+                    <p className="text-xs text-steel">{formatJam(log.createdAt)}</p>
+                  </div>
+
+                  <Link
+                    to={`/penyewaan/${log.penyewaan.id}`}
+                    className="font-semibold text-racing hover:underline"
+                  >
+                    {log.penyewaan.kode}
+                  </Link>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {log.dariStatus ? (
+                      <StatusBadge status={log.dariStatus} />
+                    ) : (
+                      <span className="inline-block border-2 border-dashed border-ink/50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-steel">
+                        Baru
+                      </span>
+                    )}
+                    <span aria-hidden="true">→</span>
+                    <StatusBadge status={log.keStatus} />
+                    {penting && <span className="ml-1 italic">“{penting}”</span>}
+                  </div>
+
+                  <p className="flex flex-wrap items-center gap-2 text-xs text-steel sm:justify-end">
+                    <span>
+                      oleh <span className="font-semibold text-ink">{log.oleh}</span>
+                    </span>
+                    <span className="border border-ink/40 px-1.5 text-[11px] font-semibold uppercase tracking-wide">
+                      {log.role}
+                    </span>
+                  </p>
+                </li>
+              )
+            })}
           </ol>
         )}
       </section>

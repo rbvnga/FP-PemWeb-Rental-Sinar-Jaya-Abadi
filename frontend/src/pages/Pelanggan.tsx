@@ -2,10 +2,15 @@ import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent, ChangeEvent } from 'react'
 import { ApiError, api } from '../lib/api'
 import type { DataResponse, FieldErrors, Pelanggan } from '../types'
+import ConfirmDialog from '../components/ConfirmDialog'
 import DataTable from '../components/DataTable'
 import type { Column } from '../components/DataTable'
 import EmptyState from '../components/EmptyState'
+import FilterBar, { filterInputClass } from '../components/FilterBar'
 import Loading from '../components/Loading'
+import Pagination from '../components/Pagination'
+
+const LIMIT = 10
 
 interface FormData {
   nama: string
@@ -28,7 +33,11 @@ export default function PelangganPage() {
   const [form, setForm] = useState<FormData>(EMPTY_FORM)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [submitting, setSubmitting] = useState(false)
-  const [deletingId, setDeletingId] = useState<number | null>(null)
+  const [page, setPage] = useState(1)
+  const [q, setQ] = useState('')
+  const [target, setTarget] = useState<Pelanggan | null>(null)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
 
   const loadPelanggan = useCallback(async () => {
     setLoading(true)
@@ -151,34 +160,52 @@ export default function PelangganPage() {
     }
   }
 
-  async function handleDelete(item: Pelanggan) {
-    const confirmed = window.confirm(
-      `Yakin ingin menghapus pelanggan "${item.nama}"?`,
-    )
+  function openDelete(item: Pelanggan) {
+    setTarget(item)
+    setDeleteError('')
+  }
 
-    if (!confirmed) return
-
-    setDeletingId(item.id)
-    setError('')
+  async function handleDelete() {
+    if (!target) return
+    setDeleting(true)
+    setDeleteError('')
 
     try {
-      await api.delete(`/pelanggan/${item.id}`)
+      await api.delete(`/pelanggan/${target.id}`)
+      setTarget(null)
       await loadPelanggan()
     } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : 'Gagal menghapus pelanggan.',
+      setDeleteError(
+        err instanceof ApiError ? err.message : 'Gagal menghapus pelanggan.',
       )
     } finally {
-      setDeletingId(null)
+      setDeleting(false)
     }
   }
+
+  // Pencarian diproses di browser karena seluruh pelanggan sudah dimuat
+  const kata = q.trim().toLowerCase()
+  const filtered = pelanggan.filter(
+    (p) =>
+      !kata ||
+      p.nama.toLowerCase().includes(kata) ||
+      p.noHp.includes(kata) ||
+      p.noKtp.includes(kata),
+  )
+
+  function resetFilter() {
+    setQ('')
+    setPage(1)
+  }
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / LIMIT))
+  const currentPage = Math.min(page, totalPages)
+  const pageRows = filtered.slice((currentPage - 1) * LIMIT, currentPage * LIMIT)
 
   const columns: Column<Pelanggan>[] = [
   {
     header: 'No.',
-    render: (item) => pelanggan.indexOf(item) + 1,
+    render: (item) => filtered.indexOf(item) + 1,
   },
   {
     header: 'Nama Pelanggan',
@@ -210,11 +237,10 @@ export default function PelangganPage() {
 
         <button
           type="button"
-          disabled={deletingId === item.id}
-          onClick={() => void handleDelete(item)}
-          className="border-2 border-racing px-2 py-0.5 text-xs font-semibold text-racing hover:bg-racing hover:text-cream disabled:opacity-50"
+          onClick={() => openDelete(item)}
+          className="border-2 border-racing px-2 py-0.5 text-xs font-semibold text-racing hover:bg-racing hover:text-cream"
         >
-          {deletingId === item.id ? 'Menghapus...' : 'Hapus'}
+          Hapus
         </button>
       </div>
     ),
@@ -263,12 +289,51 @@ export default function PelangganPage() {
           message="Belum ada data pelanggan yang tersedia."
         />
       ) : (
-        <DataTable
-          columns={columns}
-          rows={pelanggan}
-          rowKey={(item) => item.id}
-        />
+        <div>
+          <FilterBar onReset={resetFilter}>
+            <label className="flex min-w-48 flex-1 flex-col text-xs font-semibold uppercase">
+              Cari nama / nomor HP / KTP
+              <input
+                value={q}
+                onChange={(e) => {
+                  setQ(e.target.value)
+                  setPage(1)
+                }}
+                placeholder="contoh: Budi, 0812"
+                className={`${filterInputClass} mt-1 font-normal normal-case`}
+              />
+            </label>
+          </FilterBar>
+
+          {filtered.length === 0 ? (
+            <EmptyState
+              title="Pelanggan tidak ditemukan"
+              message="Tidak ada pelanggan yang cocok dengan pencarian. Coba ubah kata kunci atau reset pencarian."
+            />
+          ) : (
+            <>
+              <DataTable columns={columns} rows={pageRows} rowKey={(item) => item.id} />
+              <Pagination page={currentPage} totalPages={totalPages} showTotal={false} onChange={setPage} />
+            </>
+          )}
+        </div>
       )}
+
+      <ConfirmDialog
+        open={target !== null}
+        title="Hapus pelanggan?"
+        message={
+          <>
+            Pelanggan <strong>{target?.nama}</strong> akan dihapus permanen. Tindakan ini tidak dapat diurungkan.
+          </>
+        }
+        confirmLabel="Hapus"
+        danger
+        loading={deleting}
+        error={deleteError}
+        onConfirm={handleDelete}
+        onCancel={() => setTarget(null)}
+      />
 
       {modalOpen && (
         <div

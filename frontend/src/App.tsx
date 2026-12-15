@@ -8,10 +8,8 @@ import RentalDetail from './pages/RentalDetail'
 import Daftar from './pages/Daftar'
 import Dashboard from './pages/Dashboard'
 import KendaraanDetail from './pages/KendaraanDetail'
-import KendaraanForm from './pages/KendaraanForm'
 import KendaraanList from './pages/KendaraanList'
 import KategoriPage from './pages/Kategori'
-import FormKategori from './pages/FormKategori'
 import PelangganPage from './pages/Pelanggan'
 import PenyewaanList from './pages/PenyewaanList'
 import PenyewaanForm from './pages/PenyewaanForm'
@@ -40,11 +38,7 @@ export default function App() {
       <Route element={<ProtectedRoute roles={['ADMIN']} />}>
         <Route element={<Layout />}>
           <Route path="/" element={<Dashboard />} />
-          <Route path="/kendaraan/baru" element={<KendaraanForm />} />
-          <Route path="/kendaraan/:id/edit" element={<KendaraanForm />} />
           <Route path="/kategori" element={<KategoriPage />} />
-          <Route path="/kategori/baru" element={<FormKategori />} />
-          <Route path="/kategori/:id/edit" element={<FormKategori />} />
           <Route path="/pelanggan" element={<PelangganPage />} />
         </Route>
       </Route>

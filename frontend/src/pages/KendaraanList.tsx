@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import ConfirmDialog from '../components/ConfirmDialog'
 import DataTable from '../components/DataTable'
 import type { Column } from '../components/DataTable'
 import EmptyState from '../components/EmptyState'
 import ErrorAlert from '../components/ErrorAlert'
 import FilterBar, { filterInputClass } from '../components/FilterBar'
+import KendaraanFormModal from '../components/KendaraanFormModal'
 import Loading from '../components/Loading'
 import Pagination from '../components/Pagination'
+import Select from '../components/Select'
 import { useAuth } from '../context/AuthContext'
 import { useDebounce } from '../hooks/useDebounce'
 import { api, ApiError, buildQuery } from '../lib/api'
@@ -47,6 +49,10 @@ export default function KendaraanList() {
   const [error, setError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
   const [kategoriOpsi, setKategoriOpsi] = useState<OpsiKategori[]>([])
+
+  // Form tambah / ubah (modal): null = tertutup, 'baru' = tambah, angka = id yang diubah
+  const [formTarget, setFormTarget] = useState<'baru' | number | null>(null)
+  const [flash, setFlash] = useState('')
 
   // Hapus
   const [target, setTarget] = useState<Kendaraan | null>(null)
@@ -177,9 +183,13 @@ export default function KendaraanList() {
       header: 'Aksi',
       render: (k) => (
         <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
-          <Link to={`/kendaraan/${k.id}/edit`} className="border-2 border-ink px-2 py-0.5 text-xs font-semibold hover:bg-mustard">
+          <button
+            type="button"
+            onClick={() => setFormTarget(k.id)}
+            className="border-2 border-ink px-2 py-0.5 text-xs font-semibold hover:bg-mustard"
+          >
             Ubah
-          </Link>
+          </button>
           <button
             type="button"
             onClick={() => openDelete(k)}
@@ -200,14 +210,24 @@ export default function KendaraanList() {
           <div className="mt-1 h-1.5 w-24 bg-mustard" />
         </div>
         {isAdmin && (
-          <Link
-            to="/kendaraan/baru"
+          <button
+            type="button"
+            onClick={() => setFormTarget('baru')}
             className="border-2 border-ink bg-racing px-4 py-2 font-display text-xl tracking-wide text-cream shadow-[4px_4px_0_0_var(--color-ink)] hover:bg-flame"
           >
             + Tambah kendaraan
-          </Link>
+          </button>
         )}
       </div>
+
+      {flash && (
+        <p
+          role="status"
+          className="mb-4 border-2 border-emerald-700 bg-emerald-100 px-3 py-2 text-sm font-semibold text-emerald-800"
+        >
+          {flash}
+        </p>
+      )}
 
       <FilterBar onReset={resetFilter}>
         <label className="flex min-w-48 flex-1 flex-col text-xs font-semibold uppercase">
@@ -224,53 +244,46 @@ export default function KendaraanList() {
         </label>
         <label className="flex flex-col text-xs font-semibold uppercase">
           Kategori
-          <select
+          <Select
+            className="mt-1 min-w-48"
             value={kategoriId}
-            onChange={(e) => {
-              setKategoriId(e.target.value)
+            onChange={(v) => {
+              setKategoriId(v)
               setPage(1)
             }}
-            className={`${filterInputClass} mt-1 font-normal normal-case`}
-          >
-            <option value="">Semua kategori</option>
-            {kategoriOpsi.map((k) => (
-              <option key={k.id} value={k.id}>
-                {k.nama}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: '', label: 'Semua kategori' },
+              ...kategoriOpsi.map((k) => ({ value: String(k.id), label: k.nama })),
+            ]}
+          />
         </label>
         <label className="flex flex-col text-xs font-semibold uppercase">
           Jenis
-          <select
+          <Select
+            className="mt-1 min-w-40"
             value={jenis}
-            onChange={(e) => {
-              setJenis(e.target.value as JenisKendaraan | '')
+            onChange={(v) => {
+              setJenis(v as JenisKendaraan | '')
               setPage(1)
             }}
-            className={`${filterInputClass} mt-1 font-normal normal-case`}
-          >
-            <option value="">Semua jenis</option>
-            <option value="MOTOR">Motor</option>
-            <option value="MOBIL">Mobil</option>
-          </select>
+            options={[
+              { value: '', label: 'Semua jenis' },
+              { value: 'MOTOR', label: 'Motor' },
+              { value: 'MOBIL', label: 'Mobil' },
+            ]}
+          />
         </label>
         <label className="flex flex-col text-xs font-semibold uppercase">
           Urutkan
-          <select
+          <Select
+            className="mt-1 min-w-56"
             value={sortValue}
-            onChange={(e) => {
-              setSortValue(e.target.value)
+            onChange={(v) => {
+              setSortValue(v)
               setPage(1)
             }}
-            className={`${filterInputClass} mt-1 font-normal normal-case`}
-          >
-            {SORT_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+            options={SORT_OPTIONS}
+          />
         </label>
       </FilterBar>
 
@@ -313,9 +326,16 @@ export default function KendaraanList() {
               {deleteConflict && target && (
                 <p className="mt-1 text-ink">
                   Saran: nonaktifkan kendaraan ini lewat{' '}
-                  <Link to={`/kendaraan/${target.id}/edit`} className="font-semibold underline">
-                    halaman ubah
-                  </Link>{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFormTarget(target.id)
+                      setTarget(null)
+                    }}
+                    className="font-semibold underline"
+                  >
+                    form ubah
+                  </button>{' '}
                   agar tidak bisa disewa lagi tanpa menghapus riwayatnya.
                 </p>
               )}
@@ -325,6 +345,18 @@ export default function KendaraanList() {
         onConfirm={handleDelete}
         onCancel={() => setTarget(null)}
       />
+
+      {formTarget !== null && (
+        <KendaraanFormModal
+          id={formTarget === 'baru' ? undefined : formTarget}
+          onClose={() => setFormTarget(null)}
+          onSaved={(message) => {
+            setFormTarget(null)
+            setFlash(message)
+            setReloadKey((k) => k + 1)
+          }}
+        />
+      )}
     </div>
   )
 }
