@@ -395,10 +395,10 @@ Pengujian dilakukan melalui antarmuka aplikasi untuk memastikan fitur berjalan s
 |---|---|---|---|
 | 1 | Catat stok awal Xenia dan NMAX melalui halaman kendaraan. | Stok awal kedua kendaraan dapat diketahui. | `uji1-01-stok-awal.png` |
 | 2 | Login sebagai pelanggan dan buat pengajuan dua Xenia dan satu NMAX selama tiga hari. | Pengajuan berhasil dibuat, status DIAJUKAN, total biaya sesuai perhitungan, dan stok belum berubah. | `uji1-02-pengajuan-dibuat.png` |
-| 3 | Login sebagai admin dan setujui pengajuan. | Status berubah menjadi DISETUJUI dan stok berkurang sesuai jumlah kendaraan. | ![uji1-03-disetujui](uji1-03-disetujui.png), ![uji1-04-stok-berkurang](uji1-04-stok-berkurang.png) |
-| 4 | Admin melakukan serah terima kendaraan. | Status berubah menjadi BERJALAN. | ![uji1-05-berjalan](uji1-05-berjalan.png) |
-| 5 | Admin memproses pengembalian tepat waktu. | Status berubah menjadi DIKEMBALIKAN, denda bernilai nol, dan stok kendaraan kembali seperti semula. | ![uji1-06-dikembalikan](uji1-06-dikembalikan.png) ![uji1-07-stok-kembali](uji1-07-stok-kembali.png) |
-| 6 | Ulangi proses dengan tanggal pengembalian dua hari terlambat. | Sistem menghitung denda sesuai rumus dan menampilkan nominal denda pada detail penyewaan. | [uji1-08-stok-denda](uji1-08-stok-denda.png) [uji1-08-stok-denda1](uji1-08-stok-denda1.png) |
+| 3 | Login sebagai admin dan setujui pengajuan. | Status berubah menjadi DISETUJUI dan stok berkurang sesuai jumlah kendaraan. | ![uji1-03-disetujui](screenshots/uji1-03-disetujui.png), ![uji1-04-stok-berkurang](screenshots/uji1-04-stok-berkurang.png) |
+| 4 | Admin melakukan serah terima kendaraan. | Status berubah menjadi BERJALAN. | ![uji1-05-berjalan](screenshots/uji1-05-berjalan.png) |
+| 5 | Admin memproses pengembalian tepat waktu. | Status berubah menjadi DIKEMBALIKAN, denda bernilai nol, dan stok kendaraan kembali seperti semula. | ![uji1-06-dikembalikan](screenshots/uji1-06-dikembalikan.png) ![uji1-07-stok-kembali](screenshots/uji1-07-stok-kembali.png) |
+| 6 | Ulangi proses dengan tanggal pengembalian dua hari terlambat. | Sistem menghitung denda sesuai rumus dan menampilkan nominal denda pada detail penyewaan. | [uji1-08-stok-denda](screenshots/uji1-08-stok-denda.png) [uji1-08-stok-denda1](screenshots/uji1-08-stok-denda1.png) |
 
 ## 4.2 Skenario 2: Positive Case dan Negative Case
 
@@ -417,9 +417,9 @@ Pengujian dilakukan melalui antarmuka aplikasi untuk memastikan fitur berjalan s
 
 | No. | Kasus Pengujian | Hasil yang Diharapkan | Bukti |
 |---|---|---|---|
-| N1 | Admin menyetujui pengajuan satu Avanza dan satu Innova ketika stok Innova tidak mencukupi. | Persetujuan ditolak dengan HTTP 422, status tetap DIAJUKAN, dan stok Avanza tidak berubah karena transaksi dibatalkan. | `uji2-n1-stok-kurang.png`, `uji2-n1-stok-avanza.png` |
-| N2 | Admin mengirim ulang aksi persetujuan pada pengajuan yang sudah DISETUJUI. | Sistem menolak dengan HTTP 409 dan stok tidak berkurang dua kali. | `uji2-n2-setujui-ulang.png` |
-| N3 | Admin melakukan serah terima pada pengajuan yang masih DIAJUKAN. | Sistem menolak perpindahan status dengan HTTP 409. | `uji2-n3-transisi.png` |
+| N1 | Admin tidak menyetujui pengajuan dengan stok yang tidak mencukupi | Sistem menampilkan pesan tidak cukup stok. | ![](/screenshots/uji2-n1-stok-kurang.png) |
+| N2 | Admin tidak dapat menyetujui kembali ketika status sudah DISETUJUI. | Tidak terdapat tombol SETUJUI. | ![](/screenshots/uji2-n2-setujui-ulang.png) |
+| N3 | Admin tidak dapat melakukan serah terima pada status masih DIAJUKAN | Tidak terdapat tombol serah terima kendaraan. | ![](/screenshots/uji2-n3-transisi.png) |
 | N4 | Admin memproses pengembalian pada penyewaan yang belum BERJALAN. | Sistem menolak proses pengembalian dengan HTTP 409. | `uji2-n4-kembalikan.png` |
 | N5 | Pelanggan membuat pengajuan dengan tanggal mulai di masa lalu. | Sistem menolak pengajuan dengan HTTP 400. | `uji2-n5-tanggal.png` |
 | N6 | Pelanggan membuat pengajuan dengan durasi lebih dari 30 hari. | Sistem menolak pengajuan dengan HTTP 422. | `uji2-n6-durasi.png` |
